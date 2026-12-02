@@ -60,21 +60,36 @@ renderTimeline();
 renderSystems({ onModalOpen: lockScroll, onModalClose: unlockScroll });
 document.querySelectorAll('[data-panel]').forEach((p) => glossify(p));
 
-/* Foto profil statis (opsional): public/profile.jpg */
+/* Foto profil statis (opsional): public/Profil.jpg atau public/profile.jpg */
 let staticProfile = '';
-fetch('profile.jpg', { method: 'HEAD' })
-  .then((r) => {
-    if (r.ok && /image/i.test(r.headers.get('content-type') || '')) {
-      staticProfile = 'profile.jpg';
-      renderMedia(media.get(), staticProfile);
-    }
-  })
-  .catch(() => {});
+(async () => {
+  for (const name of ['Profil.jpg', 'profile.jpg']) {
+    try {
+      const r = await fetch(name, { method: 'HEAD' });
+      if (r.ok && /image/i.test(r.headers.get('content-type') || '')) {
+        staticProfile = name;
+        renderMedia(media.get(), staticProfile);
+        break;
+      }
+    } catch {}
+  }
+})();
 
-/* Tombol unduh CV muncul otomatis jika file public/cv.pdf ada */
-fetch('cv.pdf', { method: 'HEAD' })
-  .then((r) => r.ok && /pdf/i.test(r.headers.get('content-type') || '') && ($('#cv-link').hidden = false))
-  .catch(() => {});
+/* Tombol unduh CV muncul otomatis jika file public/CV.pdf atau public/cv.pdf ada */
+(async () => {
+  const link = $('#cv-link');
+  if (!link) return;
+  for (const name of ['CV.pdf', 'cv.pdf']) {
+    try {
+      const r = await fetch(name, { method: 'HEAD' });
+      if (r.ok && /pdf/i.test(r.headers.get('content-type') || '')) {
+        link.href = name;
+        link.hidden = false;
+        break;
+      }
+    } catch {}
+  }
+})();
 
 /* ---------- 3. Pengaturan + 3 tema + foto ---------- */
 const media = initMedia({ onChange: (m) => renderMedia(m, staticProfile) });
