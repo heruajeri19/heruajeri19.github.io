@@ -7,6 +7,7 @@
   --accent-2: #9a6420;
 
   --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Instrument Serif", Georgia, "Iowan Old Style", serif;
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
@@ -389,15 +390,22 @@ body.is-scroll-3d .stage-3d {
   pointer-events: none;
 }
 body.is-scroll-3d .stage-3d canvas { pointer-events: none; }
+body.is-scroll-3d .stage-3d.is-full {
+  z-index: 80;
+  background: var(--stage-bg);
+  pointer-events: auto;
+}
+body.is-scroll-3d .stage-3d.is-full canvas { pointer-events: auto; }
 body.is-scroll-3d .stage-caption { display: none; }
 body.is-scroll-3d .stage-bar {
   position: fixed;
   left: auto;
   right: 18px;
   bottom: 18px;
-  z-index: 35;
+  z-index: 85;
   justify-content: flex-end;
   max-width: calc(100vw - 36px);
+  pointer-events: none;
 }
 body.is-scroll-3d .stat,
 body.is-scroll-3d .skill-group,

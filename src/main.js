@@ -79,6 +79,15 @@ function applyAll() {
   $('#lang-btn').textContent = currentLang === 'id' ? 'EN' : 'ID';
 
   document.body.classList.toggle('is-scroll-3d', current3DMode === 'scroll');
+  const stageBar = document.querySelector('.stage-bar');
+  const stageBox = $('#stage-3d');
+  if (stageBar && stageBox) {
+    if (current3DMode === 'scroll' && stageBar.parentElement !== document.body) {
+      document.body.append(stageBar);
+    } else if (current3DMode === 'stage' && stageBar.parentElement !== stageBox) {
+      stageBox.append(stageBar);
+    }
+  }
   const btn3d = $('#layout-3d-btn');
   if (btn3d) {
     btn3d.textContent = current3DMode === 'scroll' ? '3D: Scroll' : '3D: Stage';

@@ -44,8 +44,8 @@ const SCROLL_STAGES = [
   { x: -1.0, y: -0.04, s: 0.88, z: 6.0, open: 1, lift: 1, explode: 0, shell: 0.22, glow: 0.86, rx: -0.38, ry: -0.48 },
   /* 2: #craft (teks kiri -> 3D kanan, exploded penuh) */
   { x: 1.0, y: 0.0, s: 0.58, z: 6.0, open: 1, lift: 1, explode: 1, shell: 0.16, glow: 0.95, rx: -0.12, ry: 0.48 },
-  /* 3: #systems (teks penuh tengah -> 3D menepi kecil di pojok kanan atas) */
-  { x: 1.65, y: 1.35, s: 0.28, z: 8.6, open: 1, lift: 1, explode: 0.55, shell: 0.14, glow: 0.72, rx: -0.08, ry: 0.35 },
+  /* 3: #systems (teks penuh tengah -> 3D disembunyikan rapi agar kartu 100% bersih) */
+  { x: 1.8, y: 1.4, s: 0.001, z: 9.0, open: 1, lift: 1, explode: 0.5, shell: 0, glow: 0, rx: -0.08, ry: 0.35 },
   /* 4: #cases (teks kiri -> 3D kanan) */
   { x: 1.0, y: 0.0, s: 0.72, z: 6.4, open: 0.7, lift: 0.6, explode: 0.18, shell: 0.55, glow: 0.84, rx: -0.1, ry: 0.4 },
   /* 5: #journey (teks kanan -> 3D kiri) */
@@ -55,10 +55,17 @@ const SCROLL_STAGES = [
 ];
 
 function sampleSectionStage() {
-  const panels = document.querySelectorAll('[data-panel]');
+  const panels = [...document.querySelectorAll('[data-panel]')];
   if (!panels.length) return SCROLL_STAGES[0];
-  const mid = scrollY + innerHeight * 0.48;
-  const centers = [...panels].map((el) => el.offsetTop + el.offsetHeight * 0.42);
+  const mid = scrollY + innerHeight * 0.5;
+
+  // Jika sedang berada di dalam section #systems (meski 7 kartu dibuka penuh), tahan di stage #systems
+  const sysPanel = panels[3];
+  if (sysPanel && mid >= sysPanel.offsetTop + 40 && mid <= sysPanel.offsetTop + sysPanel.offsetHeight - 40) {
+    return SCROLL_STAGES[3];
+  }
+
+  const centers = panels.map((el) => el.offsetTop + el.offsetHeight * 0.5);
   let idx = 0;
   for (let i = 0; i < centers.length - 1; i++) {
     if (mid >= centers[i]) idx = i;
@@ -448,9 +455,26 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
 
   function setPose(name) {
     const p = POSES[name] || POSES.closed;
-    scrollPoseOverride = layoutMode === 'scroll' && name !== 'closed';
-    Object.assign(targetPose, p);
+    if (layoutMode === 'scroll') {
+      scrollPoseOverride = true;
+      Object.assign(targetPose, p, { x: targetPose.x, y: 0, s: Math.max(p.s, 0.62) });
+    } else {
+      Object.assign(targetPose, p);
+    }
   }
+
+  // Saat pengguna scroll lagi di mode Scroll, kembalikan kontrol animasi ke scroll
+  let lastScrollY = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      if (layoutMode === 'scroll' && scrollPoseOverride && Math.abs(scrollY - lastScrollY) > 40) {
+        scrollPoseOverride = false;
+      }
+      lastScrollY = scrollY;
+    },
+    { passive: true },
+  );
 
   function setLayoutMode(mode) {
     layoutMode = mode === 'scroll' ? 'scroll' : 'stage';
@@ -514,14 +538,15 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
       m.depthWrite = solid;
     }
 
-    const isScroll = layoutMode === 'scroll';
-    const narrowScale = stageW < 420 ? 0.78 : isScroll && stageW < 820 ? 0.68 : 1;
+    const isFull = container.classList.contains('is-full');
+    const isScroll = layoutMode === 'scroll' && !isFull;
+    const narrowScale = isFull ? 1 : stageW < 420 ? 0.78 : isScroll && stageW < 820 ? 0.68 : 1;
     const bob = userRot.dragging || reduceMotion ? 0 : Math.sin(time * 0.9) * 0.03;
     const halfW = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * view.z * camera.aspect;
     const posX = isScroll ? (stageW < 900 ? 0 : view.x * halfW * 0.52) + pointer.x * 0.18 : 0;
     const posY = (isScroll ? view.y + pointer.y * 0.12 : 0) + bob;
     rig.position.set(posX, posY, 0);
-    rig.scale.setScalar(view.s * narrowScale);
+    rig.scale.setScalar(isFull ? Math.max(view.s, 0.72) : view.s * narrowScale);
 
     const idleSpin = userRot.hasRotated || reduceMotion ? 0 : Math.sin(time * 0.45) * 0.1;
     const mouseTiltX = isScroll && !reduceMotion ? -pointer.y * 0.24 : -pointer.y * 0.08;
