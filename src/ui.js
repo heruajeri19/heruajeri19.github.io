@@ -486,8 +486,10 @@ async function attachLive(appEl, s, fsBtn, ui) {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 35000);
-    await fetch(baseUrl, { mode: 'no-cors', signal: ctl.signal });
+    const origin = new URL(baseUrl).origin;
+    const hr = await fetch(`${origin}/health`, { signal: ctl.signal });
     clearTimeout(t);
+    if (!hr.ok) throw new Error('Gateway not ready');
     setPct(82, activeLang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
     iframe.src = url;
     // Fallback jika iframe.onload terlambat
@@ -495,6 +497,7 @@ async function attachLive(appEl, s, fsBtn, ui) {
   } catch {
     done = true;
     clearInterval(ticker);
+    loader.remove();
     live = false;
     apply();
     sw.textContent = activeLang === 'en' ? 'Open live app ↗' : 'Buka sistem asli ↗';
