@@ -401,20 +401,28 @@ async function attachLive(appEl, s, fsBtn, ui) {
     if (!port) return;
     url = `http://${location.hostname || 'localhost'}:${port}/`;
   }
-  try {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 25000);
-    await fetch(url, { mode: 'no-cors', signal: ctl.signal });
-    clearTimeout(t);
-  } catch {
-    return;
-  }
   const bar = appEl.querySelector('.app-bar');
   const mock = appEl.querySelector('.app-body');
   if (!bar || !mock) return;
-  const frame = h('div', { class: 'app-live' }, h('iframe', { src: url, title: s.title + ' (live)', loading: 'lazy' }));
   const badge = bar.querySelector('.app-badge');
-  const sw = h('button', { type: 'button', class: 'app-mode' });
+  const sw = h('button', { type: 'button', class: 'app-mode', text: activeLang === 'en' ? 'Connecting live...' : 'Memuat sistem asli...' });
+  sw.disabled = true;
+  bar.insertBefore(sw, fsBtn);
+
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 30000);
+    await fetch(url, { mode: 'no-cors', signal: ctl.signal });
+    clearTimeout(t);
+  } catch {
+    sw.textContent = activeLang === 'en' ? 'Open live app ↗' : 'Buka sistem asli ↗';
+    sw.disabled = false;
+    sw.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+    return;
+  }
+
+  sw.disabled = false;
+  const frame = h('div', { class: 'app-live' }, h('iframe', { src: url, title: s.title + ' (live)', loading: 'lazy' }));
   let live = true;
   const apply = () => {
     mock.hidden = live;
@@ -426,7 +434,6 @@ async function attachLive(appEl, s, fsBtn, ui) {
     live = !live;
     apply();
   });
-  bar.insertBefore(sw, fsBtn);
   mock.after(frame);
   apply();
 }
