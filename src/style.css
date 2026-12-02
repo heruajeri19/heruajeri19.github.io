@@ -332,6 +332,37 @@ h1 em, h2 em { font-style: italic; color: var(--em); }
   z-index: 80;
   box-shadow: var(--shell-shadow);
 }
+
+/* ---------- Mode Opsional "3D: Scroll" (3D pecah & mengikuti scroll + kursor) ---------- */
+body.is-scroll-3d .page-shell { background: transparent; border-color: transparent; box-shadow: none; }
+body.is-scroll-3d .hero { grid-template-columns: minmax(0, 38rem); min-height: 78svh; }
+body.is-scroll-3d .page-main { position: relative; z-index: 2; }
+body.is-scroll-3d .stage-3d {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+body.is-scroll-3d .stage-3d canvas { pointer-events: none; }
+body.is-scroll-3d .stage-caption { display: none; }
+body.is-scroll-3d .stage-bar { left: auto; right: 18px; bottom: 18px; z-index: 35; }
+body.is-scroll-3d .stat,
+body.is-scroll-3d .skill-group,
+body.is-scroll-3d .card,
+body.is-scroll-3d .case,
+body.is-scroll-3d .contact-card {
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+@media (max-width: 720px) {
+  body.is-scroll-3d .callouts { display: none; }
+  body.is-scroll-3d .stage-bar { right: 12px; bottom: 12px; }
+}
 .stage-3d canvas {
   position: absolute;
   inset: 0;

@@ -36,6 +36,34 @@ const POSES = {
 };
 const POSE_KEYS = Object.keys(POSES.closed);
 
+/* Keyframe scroll untuk mode "3D: Scroll" (pecah & mengikuti scroll + kursor) */
+const SCROLL_STAGES = [
+  { p: 0.0, x: 0.72, y: 0.0, s: 1.0, z: 5.8, open: 0, lift: 0, explode: 0, shell: 1, glow: 0.28, rx: -0.14, ry: 0.52 },
+  { p: 0.18, x: -0.68, y: -0.04, s: 0.9, z: 5.9, open: 1, lift: 0.95, explode: 0.08, shell: 0.26, glow: 0.82, rx: -0.34, ry: -0.45 },
+  { p: 0.36, x: 0.68, y: 0.0, s: 0.62, z: 6.1, open: 1, lift: 1, explode: 1, shell: 0.18, glow: 0.95, rx: -0.12, ry: 0.48 },
+  { p: 0.55, x: 0.78, y: 0.12, s: 0.52, z: 6.8, open: 1, lift: 1, explode: 0.65, shell: 0.16, glow: 0.78, rx: -0.08, ry: 0.36 },
+  { p: 0.74, x: -0.68, y: 0.0, s: 0.74, z: 6.2, open: 0.65, lift: 0.55, explode: 0.22, shell: 0.55, glow: 0.84, rx: -0.12, ry: -0.52 },
+  { p: 1.0, x: 0.68, y: 0.0, s: 0.96, z: 5.8, open: 0, lift: 0, explode: 0, shell: 1, glow: 0.28, rx: -0.12, ry: 0.48 },
+];
+
+function sampleScrollStage(progress) {
+  const p = Math.min(1, Math.max(0, progress));
+  let a = SCROLL_STAGES[0];
+  let b = SCROLL_STAGES[SCROLL_STAGES.length - 1];
+  for (let i = 0; i < SCROLL_STAGES.length - 1; i++) {
+    if (p >= SCROLL_STAGES[i].p && p <= SCROLL_STAGES[i + 1].p) {
+      a = SCROLL_STAGES[i];
+      b = SCROLL_STAGES[i + 1];
+      break;
+    }
+  }
+  const span = Math.max(0.0001, b.p - a.p);
+  const t = smooth(0, 1, (p - a.p) / span);
+  const out = {};
+  for (const k of ['x', 'y', ...POSE_KEYS]) out[k] = a[k] + (b[k] - a[k]) * t;
+  return out;
+}
+
 const THEME_PARAMS = {
   editorial: { hemi: 2.15, key: 2.85, rim: 0.5, edge: 0.16, scan: 0, noise: 0.5, ripple: 0.3 },
   studio: { hemi: 2.25, key: 2.75, rim: 0.4, edge: 0.12, scan: 0, noise: 0.4, ripple: 0.25 },
@@ -315,10 +343,22 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
   const ro = new ResizeObserver(resize);
   ro.observe(container);
 
-  /* ---------- State pose + Drag-to-Rotate 360° langsung di kanvas ---------- */
-  const targetPose = { ...POSES.closed };
-  const view = { ...POSES.closed };
+  /* ---------- State pose + Mode Layout (stage vs scroll) + Kursor + Drag 360° ---------- */
+  let layoutMode = 'stage'; // 'stage' | 'scroll'
+  let scrollPoseOverride = false;
+  const targetPose = { x: 0, y: 0, ...POSES.closed };
+  const view = { x: 0, y: 0, ...POSES.closed };
   const userRot = { x: 0, y: 0, vx: 0, vy: 0, dragging: false, lastX: 0, lastY: 0, pointerId: null, hasRotated: false };
+  const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+
+  addEventListener(
+    'pointermove',
+    (e) => {
+      pointer.tx = (e.clientX / innerWidth) * 2 - 1;
+      pointer.ty = -((e.clientY / innerHeight) * 2 - 1);
+    },
+    { passive: true },
+  );
 
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button && e.button !== 0) return;
@@ -369,7 +409,18 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
 
   function setPose(name) {
     const p = POSES[name] || POSES.closed;
+    scrollPoseOverride = layoutMode === 'scroll' && name !== 'closed';
     Object.assign(targetPose, p);
+  }
+
+  function setLayoutMode(mode) {
+    layoutMode = mode === 'scroll' ? 'scroll' : 'stage';
+    scrollPoseOverride = false;
+    if (layoutMode === 'stage') {
+      targetPose.x = 0;
+      targetPose.y = 0;
+    }
+    requestAnimationFrame(resize);
   }
 
   function applyThemeParams() {
@@ -400,8 +451,17 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
       userRot.vy *= decay;
     }
 
+    if (layoutMode === 'scroll' && !scrollPoseOverride) {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const sampled = sampleScrollStage(scrollY / maxScroll);
+      Object.assign(targetPose, sampled);
+    }
+
+    pointer.x = damp(pointer.x, pointer.tx, 6, dt);
+    pointer.y = damp(pointer.y, pointer.ty, 6, dt);
+
     const lam = reduceMotion ? 200 : 6.5;
-    for (const k of POSE_KEYS) view[k] = damp(view[k], targetPose[k], lam, dt);
+    for (const k of ['x', 'y', ...POSE_KEYS]) view[k] = damp(view[k], targetPose[k], lam, dt);
 
     const e = view.explode;
     for (const p of Object.values(parts)) {
@@ -417,15 +477,21 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
       m.depthWrite = solid;
     }
 
-    const narrowScale = stageW < 380 ? 0.82 : 1;
+    const isScroll = layoutMode === 'scroll';
+    const narrowScale = stageW < 420 ? 0.78 : isScroll && stageW < 820 ? 0.68 : 1;
     const bob = userRot.dragging || reduceMotion ? 0 : Math.sin(time * 0.9) * 0.03;
-    rig.position.set(0, bob, 0);
+    const halfW = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * view.z * camera.aspect;
+    const posX = isScroll ? (stageW < 820 ? 0 : view.x * halfW * 0.62) + pointer.x * 0.2 : 0;
+    const posY = (isScroll ? view.y + pointer.y * 0.12 : 0) + bob;
+    rig.position.set(posX, posY, 0);
     rig.scale.setScalar(view.s * narrowScale);
 
-    const idleSpin = userRot.hasRotated || reduceMotion ? 0 : Math.sin(time * 0.45) * 0.14;
+    const idleSpin = userRot.hasRotated || reduceMotion ? 0 : Math.sin(time * 0.45) * 0.1;
+    const mouseTiltX = isScroll && !reduceMotion ? -pointer.y * 0.24 : -pointer.y * 0.08;
+    const mouseTiltY = isScroll && !reduceMotion ? pointer.x * 0.46 : pointer.x * 0.14;
     const rotLam = userRot.dragging ? 28 : 7;
-    rig.rotation.x = damp(rig.rotation.x, view.rx + userRot.x, rotLam, dt);
-    rig.rotation.y = damp(rig.rotation.y, view.ry + userRot.y + idleSpin, rotLam, dt);
+    rig.rotation.x = damp(rig.rotation.x, view.rx + userRot.x + (userRot.dragging ? 0 : mouseTiltX), rotLam, dt);
+    rig.rotation.y = damp(rig.rotation.y, view.ry + userRot.y + idleSpin + (userRot.dragging ? 0 : mouseTiltY), rotLam, dt);
 
     camera.position.z = view.z;
     rig.updateMatrixWorld(true);
@@ -458,6 +524,7 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
 
   return {
     setPose,
+    setLayoutMode,
     resetRotation,
     setConfig(cfg) {
       redrawPrint(printMap, cfg);

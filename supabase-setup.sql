@@ -7,6 +7,10 @@ create table if not exists public.portfolio_store (
 
 alter table public.portfolio_store enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select on public.portfolio_store to anon;
+grant select, insert, update on public.portfolio_store to authenticated;
+
 -- Semua pengunjung publik boleh membaca konten portofolio
 create policy "Public read portfolio"
   on public.portfolio_store for select

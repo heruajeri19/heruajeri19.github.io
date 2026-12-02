@@ -51,6 +51,7 @@ function showToast(msg) {
 let store = loadLocalStore();
 let prefs = loadPrefs();
 let currentLang = prefs.lang === 'en' ? 'en' : store.profile.lang || 'id';
+let current3DMode = prefs.mode3d === 'scroll' ? 'scroll' : 'stage';
 let currentTheme = null;
 let isAdmin = !!getAdminSession();
 let scene = null;
@@ -77,6 +78,13 @@ function applyAll() {
   $('#mode-btn').textContent = currentTheme.mode === 'dark' ? '☾' : '☀';
   $('#lang-btn').textContent = currentLang === 'id' ? 'EN' : 'ID';
 
+  document.body.classList.toggle('is-scroll-3d', current3DMode === 'scroll');
+  const btn3d = $('#layout-3d-btn');
+  if (btn3d) {
+    btn3d.textContent = current3DMode === 'scroll' ? '3D: Scroll' : '3D: Stage';
+    btn3d.title = current3DMode === 'scroll' ? '3D pecah mengikuti scroll & mouse (klik untuk Stage)' : '3D di bingkai Hero (klik untuk mode Scroll)';
+  }
+
   document.body.classList.toggle('is-admin', isAdmin);
   $('#admin-bar').hidden = !isAdmin;
 
@@ -92,6 +100,7 @@ function applyAll() {
   scene?.setConfig(cfg);
   scene?.setTheme(currentTheme);
   scene?.setCalloutLabels(curLangData().callouts);
+  scene?.setLayoutMode(current3DMode);
 }
 
 /* ---------- Foto profil & CV statis ---------- */
@@ -141,7 +150,14 @@ addEventListener(
   { passive: true },
 );
 
-/* ---------- Tombol Navbar: Bahasa, Tema, Mode ---------- */
+/* ---------- Tombol Navbar: Mode 3D, Bahasa, Tema, Mode ---------- */
+$('#layout-3d-btn')?.addEventListener('click', () => {
+  current3DMode = current3DMode === 'stage' ? 'scroll' : 'stage';
+  prefs = savePrefs({ mode3d: current3DMode });
+  applyAll();
+  showToast(current3DMode === 'scroll' ? 'Mode 3D Scroll aktif (pecah mengikuti scroll & kursor).' : 'Mode 3D Stage aktif (rapi di bingkai Hero).');
+});
+
 $('#lang-btn').addEventListener('click', () => {
   currentLang = currentLang === 'id' ? 'en' : 'id';
   prefs = savePrefs({ lang: currentLang });
@@ -643,6 +659,7 @@ const poseBtns = document.querySelectorAll('[data-pose]');
       },
     });
     scene.setCalloutLabels(curLangData().callouts);
+    scene.setLayoutMode(current3DMode);
 
     poseBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
