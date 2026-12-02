@@ -674,6 +674,15 @@ export function createScene({ renderer, config, theme, reduceMotion, isNarrow, o
     setPaused(val) {
       paused = val;
     },
+    setCalloutLabels(labels) {
+      if (!labels) return;
+      for (const c of callouts) {
+        if (labels[c.id]) {
+          c.el.lastChild.textContent = labels[c.id];
+          c.w = 0;
+        }
+      }
+    },
     setTheme(t) {
       callouts.forEach((c) => (c.w = 0));
       TP = THEME_PARAMS[t.theme] || THEME_PARAMS.editorial;

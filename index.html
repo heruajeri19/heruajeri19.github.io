@@ -37,21 +37,21 @@
   </head>
   <body>
     <div class="grid-bg" id="gridbg" aria-hidden="true"></div>
-    <!-- Kanvas 3D: menempel di layar, di belakang semua teks -->
     <canvas id="gl" aria-hidden="true"></canvas>
     <div class="callouts" id="callouts" aria-hidden="true"></div>
 
     <header class="nav">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span data-bind="name"></span></a>
       <nav class="nav-links" aria-label="Navigasi">
-        <a href="#impact">Dampak</a>
-        <a href="#craft">Keahlian</a>
-        <a href="#systems">Sistem</a>
-        <a href="#journey">Perjalanan</a>
-        <a href="#contact">Kontak</a>
+        <a href="#impact" data-i18n="nav.impact">Dampak</a>
+        <a href="#craft" data-i18n="nav.craft">Keahlian</a>
+        <a href="#systems" data-i18n="nav.systems">Sistem</a>
+        <a href="#journey" data-i18n="nav.journey">Perjalanan</a>
+        <a href="#contact" data-i18n="nav.contact">Kontak</a>
       </nav>
       <div class="nav-right">
         <button type="button" class="pill-btn phone-btn dev-only" id="phone-btn" aria-label="Preview tampilan HP">Preview HP</button>
+        <button type="button" class="pill-btn pill-btn--lang" id="lang-btn" aria-label="Switch language ID/EN">EN</button>
         <button type="button" class="pill-btn" id="theme-btn" aria-label="Ganti tema tampilan"></button>
         <button type="button" class="pill-btn pill-btn--icon" id="mode-btn" aria-label="Ganti mode terang atau gelap"></button>
         <span class="counter"><span id="count">01</span> / 07</span>
@@ -62,26 +62,19 @@
       <!-- 1 · Hero -->
       <section class="panel panel--left" id="top" data-panel>
         <div class="copy">
-          <p class="eyebrow reveal"><span class="dot"></span> Portofolio · Packaging R&amp;D</p>
-          <h1 class="reveal">Merancang <em>kemasan.</em> Membangun <em>sistem.</em></h1>
-          <p class="lead reveal">
-            Halo, saya <strong data-bind="name"></strong>, <span data-bind="role"></span> di
-            <span data-bind="company"></span>. Saya merancang <strong>kemasan TV</strong> (kardus, bantalan EPS, buku panduan, dan label) agar produk
-            sampai dengan aman, lalu membangun sistem digital untuk tim engineering. <strong>Geser kotak 3D</strong> untuk memutarnya bebas, atau scroll untuk membukanya.
-          </p>
-          <p class="hint reveal">Geser objek 3D untuk putar · Scroll untuk membuka ↓</p>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="hero-eyebrow">Portofolio · Packaging R&amp;D</span></p>
+          <h1 class="reveal" id="hero-title">Merancang <em>kemasan.</em> Membangun <em>sistem.</em></h1>
+          <p class="lead reveal" id="hero-lead"></p>
+          <p class="hint reveal" id="hero-hint">Geser objek 3D untuk putar · Scroll untuk membuka ↓</p>
         </div>
       </section>
 
       <!-- 2 · Dampak -->
       <section class="panel panel--right" id="impact" data-panel>
         <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> 01 · Dampak</p>
-          <h2 class="reveal">Hasil yang <em>terukur.</em></h2>
-          <p class="lead reveal">
-            Empat tahun di industri consumer electronics: dari efisiensi material, memimpin tim, sampai
-            memastikan dokumen teknis bebas kesalahan.
-          </p>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="impact-eyebrow">01 · Dampak</span></p>
+          <h2 class="reveal" id="impact-title">Hasil yang <em>terukur.</em></h2>
+          <p class="lead reveal" id="impact-lead"></p>
           <div class="stats" id="stats"></div>
         </div>
       </section>
@@ -89,16 +82,12 @@
       <!-- 3 · Keahlian -->
       <section class="panel panel--left" id="craft" data-panel>
         <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> 02 · Keahlian</p>
-          <h2 class="reveal">Dari <em>EPS</em> sampai label.</h2>
-          <p class="lead reveal">
-            Tim packaging mengurus empat bagian yang sampai ke tangan pelanggan: <strong>Box</strong> (karton),
-            <strong>Packing</strong> (bantalan EPS), <strong>Manual</strong> (buku panduan), dan <strong>Label</strong>
-            (energi &amp; spesifikasi). Semuanya dihitung agar produk aman dengan material seminimal mungkin.
-          </p>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="craft-eyebrow">02 · Keahlian</span></p>
+          <h2 class="reveal" id="craft-title">Dari <em>EPS</em> sampai label.</h2>
+          <p class="lead reveal" id="craft-lead"></p>
           <div class="skills" id="skills"></div>
           <div class="gallery-wrap" id="gallery-wrap" hidden>
-            <h3 class="mini">Karya &amp; render</h3>
+            <h3 class="mini" id="gallery-title">Karya &amp; render</h3>
             <div class="gallery" id="gallery"></div>
           </div>
         </div>
@@ -107,27 +96,21 @@
       <!-- 4 · Sistem DX -->
       <section class="panel panel--wide" id="systems" data-panel>
         <div class="wide">
-          <p class="eyebrow reveal"><span class="dot"></span> 03 · Digital transformation</p>
-          <h2 class="reveal">Tujuh sistem yang saya <em>bangun.</em></h2>
-          <p class="lead reveal">
-            Alat internal untuk memantau BOM, mengelola approval, menyatukan data, dan menghubungkan semuanya
-            dalam satu portal. Tiga unggulan ada di bawah; klik kartu untuk melihat <strong>tujuan</strong> dan <strong>fitur</strong>-nya.
-          </p>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="systems-eyebrow">03 · Digital Transformation</span></p>
+          <h2 class="reveal" id="systems-title">Tujuh sistem yang saya <em>bangun.</em></h2>
+          <p class="lead reveal" id="systems-lead"></p>
           <div class="systems-grid" id="systems-grid"></div>
           <div class="systems-more reveal"><button type="button" class="pill-btn" id="systems-more" aria-expanded="false">Lihat 4 sistem lainnya ↓</button></div>
-          <p class="fine reveal">
-            Demi keamanan, halaman ini tidak memuat kode, alamat, atau data asli perusahaan. Contoh data pada
-            setiap sistem bersifat sintetis.
-          </p>
+          <p class="fine reveal" id="systems-fine"></p>
         </div>
       </section>
 
       <!-- 5 · Studi kasus -->
       <section class="panel panel--left" id="cases" data-panel>
         <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> 04 · Studi kasus</p>
-          <h2 class="reveal">Tiga cerita, <em>satu pola.</em></h2>
-          <p class="lead reveal">Menemukan pemborosan, merancang cara yang lebih sederhana, lalu memastikan hasilnya terukur.</p>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="cases-eyebrow">04 · Studi Kasus</span></p>
+          <h2 class="reveal" id="cases-title">Tiga cerita, <em>satu pola.</em></h2>
+          <p class="lead reveal" id="cases-lead"></p>
           <div class="cases" id="cases-list"></div>
         </div>
       </section>
@@ -135,10 +118,10 @@
       <!-- 6 · Perjalanan -->
       <section class="panel panel--right" id="journey" data-panel>
         <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> 05 · Perjalanan</p>
-          <h2 class="reveal">Dari kampus ke <em>HQ Korea.</em></h2>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="journey-eyebrow">05 · Perjalanan</span></p>
+          <h2 class="reveal" id="journey-title">Dari kampus ke <em>HQ Korea.</em></h2>
           <ol class="timeline" id="timeline"></ol>
-          <h3 class="mini reveal">Sertifikasi &amp; bahasa</h3>
+          <h3 class="mini reveal" id="certs-title">Sertifikasi &amp; bahasa</h3>
           <ul class="chips reveal" id="certs"></ul>
         </div>
       </section>
@@ -147,11 +130,9 @@
       <section class="panel panel--left" id="contact" data-panel>
         <div class="copy">
           <img class="avatar reveal" id="avatar" alt="Foto profil" width="80" height="80" hidden />
-          <p class="eyebrow reveal"><span class="dot"></span> 06 · Kontak</p>
-          <h2 class="reveal">Mari <em>ngobrol.</em></h2>
-          <p class="lead reveal">
-            Tertarik berdiskusi soal kemasan, efisiensi material, atau sistem digital untuk engineering? Hubungi saya.
-          </p>
+          <p class="eyebrow reveal"><span class="dot"></span> <span id="contact-eyebrow">06 · Kontak</span></p>
+          <h2 class="reveal" id="contact-title">Mari <em>ngobrol.</em></h2>
+          <p class="lead reveal" id="contact-lead"></p>
           <div class="contact-links reveal" id="contact-links"></div>
           <a class="button reveal" href="#top" id="to-top">Kembali ke atas ↑</a>
           <a class="button button--ghost reveal" href="CV.pdf" id="cv-link" download hidden>Unduh CV (PDF)</a>
@@ -159,9 +140,9 @@
       </section>
     </main>
 
-    <!-- Kontrol 3D interaktif (putar bebas, uraikan komponen, reset sudut) -->
+    <!-- Kontrol 3D interaktif -->
     <div class="scene-controls" aria-label="Kontrol objek 3D">
-      <span class="scene-hint">Geser 3D untuk putar</span>
+      <span class="scene-hint" id="scene-hint">Geser 3D untuk putar</span>
       <button type="button" class="scene-btn" id="scene-explode" aria-pressed="false">Uraikan 3D</button>
       <button type="button" class="scene-btn" id="scene-reset" hidden>Reset sudut</button>
     </div>
@@ -173,7 +154,7 @@
       <img id="lightbox-img" alt="" />
     </dialog>
 
-    <!-- Preview HP: hanya muncul di mode lokal / ?edit=1 -->
+    <!-- Preview HP: lokal / ?edit=1 -->
     <div class="phone-overlay" id="phone" hidden role="dialog" aria-modal="true" aria-label="Preview tampilan HP">
       <div class="phone-bar">
         <b>Preview HP</b>

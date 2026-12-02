@@ -1,10 +1,12 @@
 /* =====================================================================
-   main.js — titik masuk: menyambungkan data, pengaturan, 3 tema, scroll halus, animasi, dan 3D.
+   main.js — titik masuk: bilingual (ID/EN), 3 tema, smooth scroll desktop,
+   native touch scroll mobile, dan objek 3D interaktif.
    ===================================================================== */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
+import { getContent } from './content.js';
 import { renderStats, renderSkills, renderSystems, renderTimeline, renderContact, renderCases, glossify } from './ui.js';
 import { initMedia, renderMedia, loadMedia } from './media.js';
 import { initSettings } from './settings.js';
@@ -14,25 +16,25 @@ import { initPhonePreview } from './phone.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isCoarsePointer = matchMedia('(pointer: coarse)').matches;
 const isNarrow = () => innerWidth <= 820;
 const $ = (s) => document.querySelector(s);
 
-/* Deteksi mode lokal/dev vs publik: sembunyikan Preview HP & ⚙ di domain publik (kecuali ?edit=1) */
+/* Deteksi mode lokal/dev vs publik */
 const isLocalHost = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 const allowDevTools = isLocalHost || /[?&]edit=1/.test(location.search);
 document.body.classList.toggle('is-public', !allowDevTools);
 
-/* Karakter gerak tiap tema */
 const MOTION = {
-  editorial: { lerp: 0.08, y: 28, dur: 0.95, ease: 'power3.out', stagger: 0.08 },
-  studio: { lerp: 0.1, y: 20, dur: 0.75, ease: 'power2.out', stagger: 0.06 },
-  blueprint: { lerp: 0.11, y: 30, dur: 0.8, ease: 'power3.out', stagger: 0.07 },
+  editorial: { lerp: 0.08, y: 24, dur: 0.85, ease: 'power3.out', stagger: 0.07 },
+  studio: { lerp: 0.1, y: 18, dur: 0.7, ease: 'power2.out', stagger: 0.05 },
+  blueprint: { lerp: 0.11, y: 24, dur: 0.75, ease: 'power3.out', stagger: 0.06 },
 };
 let motion = MOTION.editorial;
 
-/* ---------- 1. Smooth scroll (Lenis) disambung ke ScrollTrigger ---------- */
+/* ---------- 1. Smooth scroll (desktop saja; HP memakai native momentum scroll agar super halus) ---------- */
 let lenis = null;
-if (!reduceMotion) {
+if (!reduceMotion && !isCoarsePointer) {
   lenis = new Lenis({ lerp: motion.lerp, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
 }
@@ -47,18 +49,86 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
     const target = document.querySelector(a.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { duration: 1.4 });
-    else target.scrollIntoView();
+    if (lenis) lenis.scrollTo(target, { duration: 1.25 });
+    else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 });
 
-/* ---------- 2. Render konten dari data ---------- */
-renderStats();
-renderSkills();
-renderCases();
-renderTimeline();
-renderSystems({ onModalOpen: lockScroll, onModalClose: unlockScroll });
-document.querySelectorAll('[data-panel]').forEach((p) => glossify(p));
+/* ---------- 2. Bahasa (ID / EN) + render seluruh konten ---------- */
+let currentLang = 'id';
+let isInspecting = false;
+let hasMountedContent = false;
+
+function renderLanguage(lang, cfg) {
+  currentLang = lang === 'en' ? 'en' : 'id';
+  document.documentElement.lang = currentLang;
+  const { ui, callouts } = getContent(currentLang);
+
+  // Navbar links
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const [, key] = el.dataset.i18n.split('.');
+    if (ui.nav[key]) el.textContent = ui.nav[key];
+  });
+
+  // Static headings & copy
+  $('#hero-eyebrow').textContent = ui.heroEyebrow;
+  $('#hero-title').innerHTML = ui.heroTitle;
+  $('#hero-lead').innerHTML = ui.heroLead(cfg.name, cfg.role, cfg.company);
+  $('#hero-hint').textContent = ui.heroHint;
+
+  $('#impact-eyebrow').textContent = ui.impactEyebrow;
+  $('#impact-title').innerHTML = ui.impactTitle;
+  $('#impact-lead').textContent = ui.impactLead;
+
+  $('#craft-eyebrow').textContent = ui.craftEyebrow;
+  $('#craft-title').innerHTML = ui.craftTitle;
+  $('#craft-lead').innerHTML = ui.craftLead;
+  $('#gallery-title').textContent = ui.galleryTitle;
+
+  $('#systems-eyebrow').textContent = ui.systemsEyebrow;
+  $('#systems-title').innerHTML = ui.systemsTitle;
+  $('#systems-lead').innerHTML = ui.systemsLead;
+  $('#systems-fine').textContent = ui.systemsFine;
+
+  $('#cases-eyebrow').textContent = ui.casesEyebrow;
+  $('#cases-title').innerHTML = ui.casesTitle;
+  $('#cases-lead').textContent = ui.casesLead;
+
+  $('#journey-eyebrow').textContent = ui.journeyEyebrow;
+  $('#journey-title').innerHTML = ui.journeyTitle;
+  $('#certs-title').textContent = ui.certsTitle;
+
+  $('#contact-eyebrow').textContent = ui.contactEyebrow;
+  $('#contact-title').innerHTML = ui.contactTitle;
+  $('#contact-lead').textContent = ui.contactLead;
+  $('#to-top').textContent = ui.toTop;
+  $('#cv-link').textContent = ui.downloadCv;
+
+  // Kontrol 3D & tombol bahasa
+  $('#scene-hint').textContent = ui.sceneHint;
+  $('#scene-explode').textContent = isInspecting ? ui.sceneClose : ui.sceneExplode;
+  $('#scene-reset').textContent = ui.sceneReset;
+  $('#lang-btn').textContent = currentLang === 'id' ? 'EN' : 'ID';
+  $('#lang-btn').title = currentLang === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia';
+
+  // Render bagian dinamis
+  renderStats(currentLang, hasMountedContent);
+  renderSkills(currentLang);
+  renderCases(currentLang);
+  renderTimeline(currentLang);
+  renderSystems({ onModalOpen: lockScroll, onModalClose: unlockScroll }, currentLang);
+  renderContact(cfg, settings.open, currentLang);
+
+  // Pasang glosarium pada panel konten
+  document.querySelectorAll('[data-panel]').forEach((p) => glossify(p, currentLang));
+  scene?.setCalloutLabels(callouts);
+
+  if (hasMountedContent) {
+    gsap.set('.reveal', { opacity: 1, y: 0 });
+    ScrollTrigger.refresh();
+  }
+  hasMountedContent = true;
+}
 
 /* Foto profil statis (opsional): public/Profil.jpg atau public/profile.jpg */
 let staticProfile = '';
@@ -91,7 +161,7 @@ let staticProfile = '';
   }
 })();
 
-/* ---------- 3. Pengaturan + 3 tema + foto ---------- */
+/* ---------- 3. Pengaturan + 3 tema + bahasa + foto ---------- */
 const media = initMedia({ onChange: (m) => renderMedia(m, staticProfile) });
 renderMedia(loadMedia());
 let scene = null;
@@ -112,17 +182,22 @@ function apply(cfg) {
   motion = MOTION[currentTheme.theme] || MOTION.editorial;
   if (lenis) lenis.options.lerp = motion.lerp;
 
-  const themeLabel = THEME_LABELS[currentTheme.theme] || 'Editorial';
-  $('#theme-btn').textContent = `Tema: ${themeLabel}`;
-  $('#theme-btn').title = 'Klik untuk berganti antara Editorial, Studio, dan Blueprint';
-  $('#mode-btn').textContent = currentTheme.mode === 'dark' ? '☾' : '☀';
-  $('#mode-btn').title = currentTheme.mode === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
+  renderLanguage(cfg.lang || 'id', cfg);
 
-  renderContact(cfg, settings.open);
+  const themeLabel = THEME_LABELS[currentTheme.theme] || 'Editorial';
+  const prefix = getContent(currentLang).ui.themePrefix;
+  $('#theme-btn').textContent = isNarrow() ? themeLabel : `${prefix}: ${themeLabel}`;
+  $('#theme-btn').title = 'Editorial / Studio / Blueprint';
+  $('#mode-btn').textContent = currentTheme.mode === 'dark' ? '☾' : '☀';
+  $('#mode-btn').title = currentTheme.mode === 'dark' ? 'Light mode' : 'Dark mode';
+
   scene?.setConfig(cfg);
   scene?.setTheme(currentTheme);
 }
 
+$('#lang-btn').addEventListener('click', () => {
+  settings.update({ lang: currentLang === 'id' ? 'en' : 'id' });
+});
 $('#theme-btn').addEventListener('click', () => {
   const cur = currentTheme?.theme || 'editorial';
   const next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
@@ -162,7 +237,7 @@ function setupPageAnimations() {
     });
   });
 
-  if (!reduceMotion) {
+  if (!reduceMotion && !isCoarsePointer) {
     const items = gsap.utils.toArray('.reveal');
     gsap.set(items, { opacity: 0, y: motion.y });
     ScrollTrigger.batch(items, {
@@ -184,7 +259,7 @@ function setupPageAnimations() {
       start: 'top 88%',
       once: true,
       onEnter: () =>
-        gsap.to(o, { v: target, duration: motion.dur * 1.5, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v)) }),
+        gsap.to(o, { v: target, duration: motion.dur * 1.4, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v)) }),
     });
   });
 
@@ -199,7 +274,7 @@ function setupPageAnimations() {
 const panels = setupPageAnimations();
 
 $('#to-top')?.addEventListener('click', () => {
-  if (!lenis) window.scrollTo({ top: 0 });
+  if (!lenis) window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 /* ---------- 5. Adegan 3D + kontrol putar bebas & inspeksi ---------- */
@@ -222,15 +297,18 @@ const resetBtn = $('#scene-reset');
         if (resetBtn) resetBtn.hidden = !rotated;
       },
     });
+    scene.setCalloutLabels(getContent(currentLang).callouts);
     scene.bindScroll(panels);
     scene.playIntro();
     ScrollTrigger.refresh();
 
     explodeBtn?.addEventListener('click', () => {
-      const on = scene.toggleInspect();
-      explodeBtn.classList.toggle('is-active', on);
-      explodeBtn.setAttribute('aria-pressed', String(on));
-      explodeBtn.textContent = on ? 'Tutup 3D' : 'Uraikan 3D';
+      isInspecting = scene.toggleInspect();
+      document.body.classList.toggle('is-inspecting-3d', isInspecting);
+      const ui = getContent(currentLang).ui;
+      explodeBtn.classList.toggle('is-active', isInspecting);
+      explodeBtn.setAttribute('aria-pressed', String(isInspecting));
+      explodeBtn.textContent = isInspecting ? ui.sceneClose : ui.sceneExplode;
     });
     resetBtn?.addEventListener('click', () => scene.resetRotation());
   } catch (err) {

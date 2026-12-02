@@ -1,14 +1,12 @@
-/* ui.js — merender bagian halaman dari data (content.js) dan mengatur modal detail sistem */
-import { STATS, SKILL_GROUPS, SYSTEMS, TIMELINE, CERTS, CASES, GLOSSARY } from './content.js';
-import { LINKS } from './site.config.js';
+/* ui.js — merender bagian halaman bilingual (ID / EN) dan mengatur modal detail sistem */
+import { getContent } from './content.js';
+import { LINKS, LIVE_SYSTEM_URLS } from './site.config.js';
 import { h } from './demo.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
-// Semua teks di bawah berasal dari content.js (data tepercaya milik proyek),
-// bukan dari input pengunjung — input pengunjung selalu lewat textContent.
 function el(tag, className, html) {
   const n = document.createElement(tag);
   if (className) n.className = className;
@@ -16,21 +14,30 @@ function el(tag, className, html) {
   return n;
 }
 
-export function renderStats() {
+let activeLang = 'id';
+let modalInitialized = false;
+let modalHooks = {};
+let systemsExpanded = false;
+
+export function renderStats(lang = activeLang, instant = false) {
+  const { stats } = getContent(lang);
   const host = $('#stats');
-  STATS.forEach((s) => {
+  host.replaceChildren();
+  stats.forEach((s) => {
     const card = el('div', 'stat reveal');
     card.innerHTML = `
-      <div class="stat-num"><span>${s.prefix ?? ''}</span><b data-count="${s.value}">0</b><span>${s.suffix ?? ''}</span></div>
+      <div class="stat-num"><span>${s.prefix ?? ''}</span><b data-count="${s.value}">${instant ? s.value : 0}</b><span>${s.suffix ?? ''}</span></div>
       <p class="stat-label">${s.label}</p>
       <p class="stat-note">${s.note}</p>`;
     host.append(card);
   });
 }
 
-export function renderCases() {
+export function renderCases(lang = activeLang) {
+  const { cases } = getContent(lang);
   const host = $('#cases-list');
-  CASES.forEach((k) => {
+  host.replaceChildren();
+  cases.forEach((k) => {
     const card = el('article', 'case reveal');
     card.innerHTML = `
       <p class="case-tag">${k.tag}</p>
@@ -42,34 +49,46 @@ export function renderCases() {
   });
 }
 
-export function renderSkills() {
+export function renderSkills(lang = activeLang) {
+  const { skillGroups } = getContent(lang);
   const host = $('#skills');
-  SKILL_GROUPS.forEach((g) => {
+  host.replaceChildren();
+  skillGroups.forEach((g) => {
     const box = el('div', 'skill-group reveal');
     box.innerHTML = `<h3>${g.title}</h3><ul>${g.items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
     host.append(box);
   });
 }
 
-export function renderTimeline() {
+export function renderTimeline(lang = activeLang) {
+  const { timeline, certs } = getContent(lang);
   const host = $('#timeline');
-  TIMELINE.forEach((t) => {
+  host.replaceChildren();
+  timeline.forEach((t) => {
     const li = el('li', 'tl-item reveal');
     li.innerHTML = `<span class="tl-when">${t.when}</span><div><h3>${t.title}</h3><p>${t.text}</p></div>`;
     host.append(li);
   });
-  const certs = $('#certs');
-  CERTS.forEach((c) => certs.append(el('li', null, c)));
+  const certHost = $('#certs');
+  certHost.replaceChildren();
+  certs.forEach((c) => certHost.append(el('li', null, c)));
 }
 
 /* ---------- Kartu sistem + modal ---------- */
-export function renderSystems({ onModalOpen, onModalClose }) {
+export function renderSystems(hooks, lang = activeLang) {
+  if (hooks) modalHooks = hooks;
+  activeLang = lang;
+  const { systems, ui } = getContent(lang);
   const grid = $('#systems-grid');
   const dlg = $('#sys-modal');
   const body = $('#sys-modal-body');
+  const more = $('#systems-more');
   let lastFocus = null;
 
-  SYSTEMS.forEach((s, i) => {
+  grid.replaceChildren();
+  grid.classList.toggle('is-open', systemsExpanded);
+
+  systems.forEach((s, i) => {
     const card = el('button', 'card reveal');
     card.type = 'button';
     card.dataset.id = s.id;
@@ -79,67 +98,68 @@ export function renderSystems({ onModalOpen, onModalClose }) {
       <span class="card-benefit">${s.benefit}</span>
       <span class="card-title">${s.title}</span>
       <span class="card-chips">${s.highlights.map((f) => `<i>${f}</i>`).join('')}</span>
-      <span class="card-more">Lihat tujuan & fitur →</span>`;
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
+      <span class="card-more">${ui.cardMore}</span>`;
     card.addEventListener('click', () => open(s, card));
     if (!s.featured) card.classList.add('is-extra');
     grid.append(card);
   });
 
-  // 3 sistem unggulan tampil dulu; sisanya dibuka lewat tombol
-  const more = $('#systems-more');
-  const extras = () => grid.querySelectorAll('.is-extra');
-  more.textContent = `Lihat ${extras().length} sistem lainnya ↓`;
-  more.addEventListener('click', () => {
-    const isOpen = grid.classList.toggle('is-open');
-    more.setAttribute('aria-expanded', String(isOpen));
-    more.textContent = isOpen ? 'Sembunyikan ↑' : `Lihat ${extras().length} sistem lainnya ↓`;
-    if (isOpen) gsap.fromTo(extras(), { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', overwrite: true });
-    ScrollTrigger.refresh();
-  });
+  const extraCount = grid.querySelectorAll('.is-extra').length;
+  more.setAttribute('aria-expanded', String(systemsExpanded));
+  more.textContent = systemsExpanded ? ui.systemsLess : ui.systemsMore(extraCount);
+
+  if (!modalInitialized) {
+    modalInitialized = true;
+    more.addEventListener('click', () => {
+      const curUi = getContent(activeLang).ui;
+      const extras = grid.querySelectorAll('.is-extra');
+      systemsExpanded = grid.classList.toggle('is-open');
+      more.setAttribute('aria-expanded', String(systemsExpanded));
+      more.textContent = systemsExpanded ? curUi.systemsLess : curUi.systemsMore(extras.length);
+      if (systemsExpanded) gsap.fromTo(extras, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: 'power2.out', overwrite: true });
+      ScrollTrigger.refresh();
+    });
+
+    const close = () => dlg.close();
+    $('#sys-modal-close').addEventListener('click', close);
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) close();
+    });
+    dlg.addEventListener('close', () => {
+      modalHooks.onModalClose?.();
+      lastFocus?.focus({ preventScroll: true });
+    });
+  }
 
   function open(s, from) {
+    const curUi = getContent(activeLang).ui;
     lastFocus = from;
     body.innerHTML = `
-      <p class="eyebrow"><span class="dot"></span> Sistem internal · ${s.code}</p>
+      <p class="eyebrow"><span class="dot"></span> ${curUi.modalEyebrow} · ${s.code}</p>
       <h2 id="sys-modal-title">${s.title}</h2>
-      <p class="modal-purpose"><strong>Tujuan.</strong> ${s.purpose}</p>
+      <p class="modal-purpose"><strong>${curUi.modalPurposeLabel}</strong> ${s.purpose}</p>
       <div id="sys-app"></div>
       <div class="modal-cols">
         <section>
-          <h3>Fitur utama</h3>
+          <h3>${curUi.modalFeaturesTitle}</h3>
           <ul class="feat">${s.features.map((f) => `<li>${f}</li>`).join('')}</ul>
         </section>
         <section>
-          <h3>Teknologi</h3>
+          <h3>${curUi.modalStackTitle}</h3>
           <ul class="chips">${s.stack.map((t) => `<li>${t}</li>`).join('')}</ul>
-          <p class="fine">Preview di atas memakai <strong>data TO-BE</strong> (data pengganti yang sudah disamarkan). Tidak ada data, kode, atau alamat asli perusahaan.</p>
+          <p class="fine">${curUi.modalFine}</p>
         </section>
       </div>`;
-    glossify(body);
-    mountApp($('#sys-app', body), s);
+    glossify(body, activeLang);
+    mountApp($('#sys-app', body), s, curUi);
     dlg.showModal();
-    onModalOpen?.();
+    modalHooks.onModalOpen?.();
   }
-
-  const close = () => dlg.close();
-  $('#sys-modal-close').addEventListener('click', close);
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) close(); // klik latar gelap
-  });
-  dlg.addEventListener('close', () => {
-    onModalClose?.();
-    lastFocus?.focus({ preventScroll: true });
-  });
 }
 
-/* ---------- Tautan kontak (dibangun ulang tiap pengaturan berubah) ----------
-   Kolom kosong tidak ditampilkan. Jika semuanya kosong, tampil catatan ramah + jalan pintas ke pengaturan. */
-export function renderContact(cfg, openSettings) {
+/* ---------- Tautan kontak ---------- */
+export function renderContact(cfg, openSettings, lang = activeLang) {
+  const { ui } = getContent(lang);
   const host = $('#contact-links');
   host.replaceChildren();
   let filled = 0;
@@ -155,17 +175,17 @@ export function renderContact(cfg, openSettings) {
     const k = document.createElement('span');
     k.textContent = l.label;
     const v = document.createElement('b');
-    v.textContent = l.text(raw);
+    v.textContent = l.key === 'whatsapp' ? '+' + raw.replace(/\D/g, '') : l.text(raw);
     a.append(k, v);
     host.append(a);
   });
   if (!filled) {
     const p = document.createElement('p');
     p.className = 'contact-empty';
-    p.append('Kontak belum ditambahkan. ');
+    p.append(ui.contactEmpty);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = 'Atur kontak ⚙';
+    btn.textContent = ui.contactSetup;
     btn.addEventListener('click', openSettings);
     p.append(btn);
     host.append(p);
@@ -174,8 +194,9 @@ export function renderContact(cfg, openSettings) {
 
 /* ---------- Glosarium: bungkus istilah teknis (sekali per bagian) ---------- */
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-export function glossify(root) {
-  const terms = Object.keys(GLOSSARY).sort((x, y) => y.length - x.length);
+export function glossify(root, lang = activeLang) {
+  const { glossary } = getContent(lang);
+  const terms = Object.keys(glossary).sort((x, y) => y.length - x.length);
   const re = new RegExp('(^|[^A-Za-z0-9])(' + terms.map(escRe).join('|') + ')(?![A-Za-z0-9])', 'g');
   const SKIP = 'script,style,button,a,.term,h1,h2,select,option,input,textarea,.brand,.card,.callout';
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -200,7 +221,7 @@ export function glossify(root) {
       const s = document.createElement('span');
       s.className = 'term';
       s.tabIndex = 0;
-      s.dataset.tip = GLOSSARY[term];
+      s.dataset.tip = glossary[term];
       s.textContent = term;
       frag.append(s);
       last = start + term.length;
@@ -214,8 +235,7 @@ export function glossify(root) {
 }
 
 /* ---------- Jendela aplikasi mini: tab layar + isi interaktif ---------- */
-async function mountApp(host, s) {
-  // layar demo dimuat saat pertama kali dibutuhkan (menghemat ukuran awal halaman)
+async function mountApp(host, s, ui) {
   const { DEMO } = await import('./demo-screens.js');
   const screens = DEMO[s.id] || [];
   if (!screens.length) return;
@@ -226,7 +246,7 @@ async function mountApp(host, s) {
 
   const show = (i) => {
     [...tabs.children].forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
-    caption.replaceChildren(h('b', { text: 'Fitur: ' }), screens[i].feature);
+    caption.replaceChildren(h('b', { text: ui.featurePrefix }), screens[i].feature);
     view.replaceChildren(screens[i].render(ctx));
     view.classList.remove('is-in');
     void view.offsetWidth;
@@ -235,49 +255,63 @@ async function mountApp(host, s) {
   screens.forEach((sc, i) => tabs.append(h('button', { type: 'button', role: 'tab', class: 'app-tab', onclick: () => show(i), text: sc.title })));
 
   const fsBtn = h('button', { type: 'button', class: 'app-fs', text: '⛶' });
-  const appEl = h('div', { class: 'app' },
-    h('div', { class: 'app-bar' }, h('span', { class: 'app-dots' }, h('i'), h('i'), h('i')), h('b', { text: s.code }), h('span', { class: 'app-badge', text: 'preview interaktif · data TO-BE' }), fsBtn),
+  const appEl = h(
+    'div',
+    { class: 'app' },
+    h('div', { class: 'app-bar' }, h('span', { class: 'app-dots' }, h('i'), h('i'), h('i')), h('b', { text: s.code }), h('span', { class: 'app-badge', text: ui.previewBadge }), fsBtn),
     h('div', { class: 'app-body' }, tabs, h('div', { class: 'app-main' }, caption, view)),
   );
   host.append(appEl);
   enableFullscreen(appEl, fsBtn);
   show(0);
-  attachLive(appEl, s, fsBtn);
+  attachLive(appEl, s, fsBtn, ui);
 }
 
-/* Sistem asli (front + back) berjalan lokal lewat systems/run.cjs dengan data TO-BE.
-   Bila server terjangkau, tampil sebagai iframe; bila tidak, tetap preview tiruan. */
+/* Sistem asli (front + back):
+   1. Jika LIVE_SYSTEM_URLS[id] diisi (URL HTTPS publik, mis. Render/Koyeb), langsung pakai itu.
+   2. Jika dijalankan lokal (localhost / LAN), otomatis cek port 4101-4105.
+   3. Jika tidak terjangkau, tetap tampil preview interaktif sintetis. */
 const LIVE_PORTS = { prism: 4101, mps: 4102, bcprc: 4103, pckg: 4104, pone: 4105 };
-async function attachLive(appEl, s, fsBtn) {
-  const port = LIVE_PORTS[s.id];
-  if (!port) return;
-  const url = `http://${location.hostname || 'localhost'}:${port}/`;
+const isLocalEnv = () => /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+
+async function attachLive(appEl, s, fsBtn, ui) {
+  const configuredUrl = (LIVE_SYSTEM_URLS[s.id] || '').trim();
+  let url = configuredUrl;
+  if (!url) {
+    if (!isLocalEnv()) return;
+    const port = LIVE_PORTS[s.id];
+    if (!port) return;
+    url = `http://${location.hostname || 'localhost'}:${port}/`;
+  }
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 5000);
     await fetch(url, { mode: 'no-cors', signal: ctl.signal });
     clearTimeout(t);
-  } catch { return; }
+  } catch {
+    return;
+  }
   const bar = appEl.querySelector('.app-bar');
   const mock = appEl.querySelector('.app-body');
-  const frame = h('div', { class: 'app-live' }, h('iframe', { src: url, title: s.title + ' (sistem asli)', loading: 'lazy' }));
+  const frame = h('div', { class: 'app-live' }, h('iframe', { src: url, title: s.title + ' (live)', loading: 'lazy' }));
   const badge = bar.querySelector('.app-badge');
   const sw = h('button', { type: 'button', class: 'app-mode' });
   let live = true;
   const apply = () => {
     mock.hidden = live;
     frame.hidden = !live;
-    badge.textContent = live ? 'sistem asli · data TO-BE' : 'preview tiruan · data TO-BE';
-    sw.textContent = live ? 'Lihat preview tiruan' : 'Lihat sistem asli';
+    badge.textContent = live ? ui.liveBadge : ui.previewBadge;
+    sw.textContent = live ? (activeLang === 'en' ? 'Show mockup' : 'Lihat preview tiruan') : (activeLang === 'en' ? 'Show live app' : 'Lihat sistem asli');
   };
-  sw.addEventListener('click', () => { live = !live; apply(); });
+  sw.addEventListener('click', () => {
+    live = !live;
+    apply();
+  });
   bar.insertBefore(sw, fsBtn);
   mock.after(frame);
   apply();
 }
 
-/* Layar penuh untuk jendela preview: overlay CSS (selalu jalan) + Fullscreen API bila didukung.
-   Esc keluar dari layar penuh dulu; Esc berikutnya baru menutup modal. Klik dua kali bilah judul juga bisa. */
 export function enableFullscreen(appEl, btn) {
   const dlg = appEl.closest('dialog');
   const isFull = () => appEl.classList.contains('is-full');

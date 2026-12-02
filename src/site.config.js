@@ -22,7 +22,19 @@ export const DEFAULTS = {
   // Tampilan: editorial (hangat & kraft) | studio (minimalis senior) | blueprint (teknis modern)
   theme: 'editorial',
   mode: 'light', // light | dark | auto
+  lang: 'id', // id | en
   accent: '', // kosong = warna bawaan tema; isi #rrggbb untuk menimpa
+};
+
+/* URL publik opsional untuk 5 sistem asli (jika sudah di-deploy ke Render/Koyeb/VPS HTTPS).
+   Jika kosong, saat lokal tetap otomatis tersambung ke localhost:4101-4105,
+   dan di GitHub Pages menampilkan preview interaktif sintetis. */
+export const LIVE_SYSTEM_URLS = {
+  prism: '',
+  mps: '',
+  bcprc: '',
+  pckg: '',
+  pone: '',
 };
 
 /* Definisi field untuk panel pengaturan ⚙ */
