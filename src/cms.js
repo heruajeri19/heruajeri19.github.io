@@ -74,7 +74,6 @@ export async function fetchRemoteStore() {
     const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/portfolio_store?id=eq.main&select=data`, {
       headers: {
         apikey: SUPABASE_CONFIG.anonKey,
-        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
       },
     });
     if (!res.ok) return null;

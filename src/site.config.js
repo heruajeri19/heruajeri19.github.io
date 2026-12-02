@@ -41,8 +41,8 @@ export const LIVE_SYSTEM_URLS = {
    Isi url & anonKey dari Project Settings -> API di supabase.com (gratis).
    Jika kosong, /admin tetap bisa dipakai di lokal dengan localPin (default: 2026). */
 export const SUPABASE_CONFIG = {
-  url: '',
-  anonKey: '',
+  url: 'https://wlumxpiqvfscmrquvzno.supabase.co',
+  anonKey: 'sb_publishable_6bvGm4ZQz0HswVZWEEPPcw_0z9kcDPE',
   localPin: '2026',
 };
 
