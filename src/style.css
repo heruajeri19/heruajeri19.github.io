@@ -333,13 +333,50 @@ h1 em, h2 em { font-style: italic; color: var(--em); }
   box-shadow: var(--shell-shadow);
 }
 
-/* ---------- Mode Opsional "3D: Scroll" (3D pecah & mengikuti scroll + kursor) ---------- */
-body.is-scroll-3d .page-shell { background: transparent; border-color: transparent; box-shadow: none; }
-body.is-scroll-3d .hero { grid-template-columns: minmax(0, 38rem); min-height: 78svh; }
-body.is-scroll-3d .page-main { position: relative; z-index: 2; }
+/* ---------- Mode Opsional "3D: Scroll" (persis seperti versi awal: teks bergantian kiri/kanan di samping 3D) ---------- */
+body.is-scroll-3d { padding: 0; background: var(--bg); }
+body.is-scroll-3d .page-shell {
+  max-width: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.is-scroll-3d .page-main {
+  position: relative;
+  z-index: 2;
+  padding: 0 clamp(20px, 6vw, 88px);
+}
+body.is-scroll-3d .section {
+  max-width: none;
+  min-height: 96svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 0;
+  padding: 96px 0;
+}
+/* Sisi teks bergantian berlawanan arah dengan posisi 3D */
+body.is-scroll-3d #top { display: flex; flex-direction: column; justify-content: center; }
+body.is-scroll-3d #top .hero-copy { width: min(35rem, 100%); margin-right: auto; }
+
+body.is-scroll-3d #impact > *,
+body.is-scroll-3d #journey > * { width: min(40rem, 100%); margin-left: auto; }
+
+body.is-scroll-3d #craft > *,
+body.is-scroll-3d #cases > *,
+body.is-scroll-3d #contact > * { width: min(40rem, 100%); margin-right: auto; }
+
+body.is-scroll-3d #systems > * { width: min(74rem, 100%); margin-inline: auto; }
+
+/* Grid kartu menyesuaikan lebar kolom samping (40rem) agar tetap lega */
+body.is-scroll-3d .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.is-scroll-3d .cases { grid-template-columns: 1fr; }
+
 body.is-scroll-3d .stage-3d {
   position: fixed;
   inset: 0;
+  width: 100vw;
   height: 100svh;
   border: 0;
   border-radius: 0;
@@ -349,17 +386,30 @@ body.is-scroll-3d .stage-3d {
 }
 body.is-scroll-3d .stage-3d canvas { pointer-events: none; }
 body.is-scroll-3d .stage-caption { display: none; }
-body.is-scroll-3d .stage-bar { left: auto; right: 18px; bottom: 18px; z-index: 35; }
+body.is-scroll-3d .stage-bar {
+  position: fixed;
+  left: auto;
+  right: 18px;
+  bottom: 18px;
+  z-index: 35;
+  justify-content: flex-end;
+  max-width: calc(100vw - 36px);
+}
 body.is-scroll-3d .stat,
 body.is-scroll-3d .skill-group,
 body.is-scroll-3d .card,
 body.is-scroll-3d .case,
 body.is-scroll-3d .contact-card {
   background: color-mix(in srgb, var(--card) 86%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-@media (max-width: 720px) {
+@media (max-width: 900px) {
+  body.is-scroll-3d #impact > *,
+  body.is-scroll-3d #journey > *,
+  body.is-scroll-3d #craft > *,
+  body.is-scroll-3d #cases > *,
+  body.is-scroll-3d #contact > * { width: 100%; margin-inline: 0; }
   body.is-scroll-3d .callouts { display: none; }
   body.is-scroll-3d .stage-bar { right: 12px; bottom: 12px; }
 }

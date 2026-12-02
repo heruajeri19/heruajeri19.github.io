@@ -36,29 +36,39 @@ const POSES = {
 };
 const POSE_KEYS = Object.keys(POSES.closed);
 
-/* Keyframe scroll untuk mode "3D: Scroll" (pecah & mengikuti scroll + kursor) */
+/* Keyframe per-section (7 panel) untuk mode "3D: Scroll" — persis berlawanan sisi dengan teks */
 const SCROLL_STAGES = [
-  { p: 0.0, x: 0.72, y: 0.0, s: 1.0, z: 5.8, open: 0, lift: 0, explode: 0, shell: 1, glow: 0.28, rx: -0.14, ry: 0.52 },
-  { p: 0.18, x: -0.68, y: -0.04, s: 0.9, z: 5.9, open: 1, lift: 0.95, explode: 0.08, shell: 0.26, glow: 0.82, rx: -0.34, ry: -0.45 },
-  { p: 0.36, x: 0.68, y: 0.0, s: 0.62, z: 6.1, open: 1, lift: 1, explode: 1, shell: 0.18, glow: 0.95, rx: -0.12, ry: 0.48 },
-  { p: 0.55, x: 0.78, y: 0.12, s: 0.52, z: 6.8, open: 1, lift: 1, explode: 0.65, shell: 0.16, glow: 0.78, rx: -0.08, ry: 0.36 },
-  { p: 0.74, x: -0.68, y: 0.0, s: 0.74, z: 6.2, open: 0.65, lift: 0.55, explode: 0.22, shell: 0.55, glow: 0.84, rx: -0.12, ry: -0.52 },
-  { p: 1.0, x: 0.68, y: 0.0, s: 0.96, z: 5.8, open: 0, lift: 0, explode: 0, shell: 1, glow: 0.28, rx: -0.12, ry: 0.48 },
+  /* 0: #top (teks kiri -> 3D kanan, tutup) */
+  { x: 1.0, y: 0.0, s: 0.98, z: 6.0, open: 0, lift: 0, explode: 0, shell: 1, glow: 0.28, rx: -0.14, ry: 0.52 },
+  /* 1: #impact (teks kanan -> 3D kiri, buka + EPS terangkat) */
+  { x: -1.0, y: -0.04, s: 0.88, z: 6.0, open: 1, lift: 1, explode: 0, shell: 0.22, glow: 0.86, rx: -0.38, ry: -0.48 },
+  /* 2: #craft (teks kiri -> 3D kanan, exploded penuh) */
+  { x: 1.0, y: 0.0, s: 0.58, z: 6.0, open: 1, lift: 1, explode: 1, shell: 0.16, glow: 0.95, rx: -0.12, ry: 0.48 },
+  /* 3: #systems (teks penuh tengah -> 3D menepi kecil di kanan atas) */
+  { x: 1.5, y: 0.95, s: 0.34, z: 8.0, open: 1, lift: 1, explode: 0.6, shell: 0.12, glow: 0.72, rx: -0.08, ry: 0.35 },
+  /* 4: #cases (teks kiri -> 3D kanan) */
+  { x: 1.0, y: 0.0, s: 0.72, z: 6.4, open: 0.7, lift: 0.6, explode: 0.18, shell: 0.55, glow: 0.84, rx: -0.1, ry: 0.4 },
+  /* 5: #journey (teks kanan -> 3D kiri) */
+  { x: -1.0, y: 0.0, s: 0.64, z: 6.4, open: 0.5, lift: 0.4, explode: 0.3, shell: 0.5, glow: 0.88, rx: -0.14, ry: -0.58 },
+  /* 6: #contact (teks kiri -> 3D kanan, menutup kembali) */
+  { x: 1.0, y: 0.0, s: 0.94, z: 6.0, open: 0, lift: 0, explode: 0, shell: 1, glow: 0.28, rx: -0.12, ry: 0.48 },
 ];
 
-function sampleScrollStage(progress) {
-  const p = Math.min(1, Math.max(0, progress));
-  let a = SCROLL_STAGES[0];
-  let b = SCROLL_STAGES[SCROLL_STAGES.length - 1];
-  for (let i = 0; i < SCROLL_STAGES.length - 1; i++) {
-    if (p >= SCROLL_STAGES[i].p && p <= SCROLL_STAGES[i + 1].p) {
-      a = SCROLL_STAGES[i];
-      b = SCROLL_STAGES[i + 1];
-      break;
-    }
+function sampleSectionStage() {
+  const panels = document.querySelectorAll('[data-panel]');
+  if (!panels.length) return SCROLL_STAGES[0];
+  const mid = scrollY + innerHeight * 0.48;
+  const centers = [...panels].map((el) => el.offsetTop + el.offsetHeight * 0.42);
+  let idx = 0;
+  for (let i = 0; i < centers.length - 1; i++) {
+    if (mid >= centers[i]) idx = i;
   }
-  const span = Math.max(0.0001, b.p - a.p);
-  const t = smooth(0, 1, (p - a.p) / span);
+  const next = Math.min(idx + 1, SCROLL_STAGES.length - 1);
+  const c0 = centers[idx];
+  const c1 = centers[next];
+  const t = c1 > c0 ? smooth(0, 1, (mid - c0) / (c1 - c0)) : 0;
+  const a = SCROLL_STAGES[Math.min(idx, SCROLL_STAGES.length - 1)];
+  const b = SCROLL_STAGES[next];
   const out = {};
   for (const k of ['x', 'y', ...POSE_KEYS]) out[k] = a[k] + (b[k] - a[k]) * t;
   return out;
@@ -452,9 +462,7 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
     }
 
     if (layoutMode === 'scroll' && !scrollPoseOverride) {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      const sampled = sampleScrollStage(scrollY / maxScroll);
-      Object.assign(targetPose, sampled);
+      Object.assign(targetPose, sampleSectionStage());
     }
 
     pointer.x = damp(pointer.x, pointer.tx, 6, dt);
@@ -481,7 +489,7 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
     const narrowScale = stageW < 420 ? 0.78 : isScroll && stageW < 820 ? 0.68 : 1;
     const bob = userRot.dragging || reduceMotion ? 0 : Math.sin(time * 0.9) * 0.03;
     const halfW = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * view.z * camera.aspect;
-    const posX = isScroll ? (stageW < 820 ? 0 : view.x * halfW * 0.62) + pointer.x * 0.2 : 0;
+    const posX = isScroll ? (stageW < 900 ? 0 : view.x * halfW * 0.52) + pointer.x * 0.18 : 0;
     const posY = (isScroll ? view.y + pointer.y * 0.12 : 0) + bob;
     rig.position.set(posX, posY, 0);
     rig.scale.setScalar(view.s * narrowScale);
