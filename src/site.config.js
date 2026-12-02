@@ -30,11 +30,11 @@ export const DEFAULTS = {
    Jika kosong, saat lokal tetap otomatis tersambung ke localhost:4101-4105,
    dan di GitHub Pages menampilkan preview interaktif sintetis. */
 export const LIVE_SYSTEM_URLS = {
-  prism: '',
-  mps: '',
-  bcprc: '',
-  pckg: '',
-  pone: '',
+  prism: 'https://systems-demo-14ed6.containers.snapdeploy.app/prism/',
+  mps: 'https://systems-demo-14ed6.containers.snapdeploy.app/mps/',
+  bcprc: 'https://systems-demo-14ed6.containers.snapdeploy.app/bcprc/',
+  pckg: 'https://systems-demo-14ed6.containers.snapdeploy.app/pckg/',
+  pone: 'https://systems-demo-14ed6.containers.snapdeploy.app/pone/',
 };
 
 /* Konfigurasi Supabase untuk menyimpan perubahan /admin ke publik.

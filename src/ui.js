@@ -403,7 +403,7 @@ async function attachLive(appEl, s, fsBtn, ui) {
   }
   try {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 5000);
+    const t = setTimeout(() => ctl.abort(), 25000);
     await fetch(url, { mode: 'no-cors', signal: ctl.signal });
     clearTimeout(t);
   } catch {
