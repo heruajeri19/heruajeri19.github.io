@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Berisi kode & data internal — jangan pernah di-commit / di-deploy
+File Refference/
+*.log
+
+# Source sistem internal (lokal saja, untuk belajar) — jangan di-commit / di-deploy
+systems/
+*-bundle.md
+Portofolio-bundle.md
