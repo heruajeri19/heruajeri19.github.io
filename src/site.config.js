@@ -12,11 +12,11 @@ export const DEFAULTS = {
 
   // Kontak — kosongkan kalau tidak ingin ditampilkan.
   // Boleh isi URL lengkap ATAU cukup username (mis. "heru.ramadhani").
-  email: '',
-  linkedin: '',
-  instagram: '',
-  github: '',
-  whatsapp: '',
+  email: 'heruajeri13@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/heruajeriramahdani/',
+  instagram: 'https://www.instagram.com/heruajr/',
+  github: 'https://github.com/heruajeri19',
+  whatsapp: 'https://wa.me/6281267220758',
   website: '',
 
   // Tampilan: editorial (hangat & kraft) | studio (minimalis senior) | blueprint (teknis modern)
