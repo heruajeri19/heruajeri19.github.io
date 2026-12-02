@@ -360,19 +360,20 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
   const view = { x: 0, y: 0, ...POSES.closed };
   const userRot = { x: 0, y: 0, vx: 0, vy: 0, dragging: false, lastX: 0, lastY: 0, pointerId: null, hasRotated: false };
   const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const isUiTarget = (el) => !!el?.closest?.('a, button, input, select, textarea, dialog, .card, .nav, .stage-bar, .admin-bar');
 
-  addEventListener(
-    'pointermove',
-    (e) => {
-      pointer.tx = (e.clientX / innerWidth) * 2 - 1;
-      pointer.ty = -((e.clientY / innerHeight) * 2 - 1);
-    },
-    { passive: true },
-  );
+  const hitBoxAt = (clientX, clientY) => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.intersectObject(box, true).length > 0;
+  };
 
-  canvas.addEventListener('pointerdown', (e) => {
+  const startDrag = (e) => {
     if (e.button && e.button !== 0) return;
-    canvas.setPointerCapture?.(e.pointerId);
     userRot.dragging = true;
     userRot.pointerId = e.pointerId;
     userRot.lastX = e.clientX;
@@ -380,34 +381,62 @@ export function createScene({ container, canvas, calloutHost, config, theme, red
     userRot.vx = 0;
     userRot.vy = 0;
     container.classList.add('is-dragging');
-  });
+    document.body.classList.add('is-dragging-3d');
+  };
 
-  canvas.addEventListener('pointermove', (e) => {
-    if (!userRot.dragging || e.pointerId !== userRot.pointerId) return;
-    const dx = e.clientX - userRot.lastX;
-    const dy = e.clientY - userRot.lastY;
-    userRot.lastX = e.clientX;
-    userRot.lastY = e.clientY;
-    const sens = e.pointerType === 'touch' ? 0.012 : 0.009;
-    userRot.y += dx * sens;
-    userRot.x = THREE.MathUtils.clamp(userRot.x + dy * sens, -1.35, 1.35);
-    userRot.vy = dx * sens * 0.4;
-    userRot.vx = dy * sens * 0.4;
-    if (!userRot.hasRotated && (Math.abs(userRot.x) > 0.04 || Math.abs(userRot.y) > 0.04)) {
-      userRot.hasRotated = true;
-      onUserRotate?.(true);
+  addEventListener('pointerdown', (e) => {
+    if (layoutMode === 'stage') {
+      if (e.target !== canvas) return;
+      canvas.setPointerCapture?.(e.pointerId);
+      startDrag(e);
+    } else {
+      if (isUiTarget(e.target)) return;
+      if (!hitBoxAt(e.clientX, e.clientY)) return;
+      startDrag(e);
     }
   });
+
+  addEventListener(
+    'pointermove',
+    (e) => {
+      pointer.tx = (e.clientX / innerWidth) * 2 - 1;
+      pointer.ty = -((e.clientY / innerHeight) * 2 - 1);
+
+      if (userRot.dragging && e.pointerId === userRot.pointerId) {
+        const dx = e.clientX - userRot.lastX;
+        const dy = e.clientY - userRot.lastY;
+        userRot.lastX = e.clientX;
+        userRot.lastY = e.clientY;
+        const sens = e.pointerType === 'touch' ? 0.012 : 0.009;
+        userRot.y += dx * sens;
+        userRot.x = THREE.MathUtils.clamp(userRot.x + dy * sens, -1.35, 1.35);
+        userRot.vy = dx * sens * 0.4;
+        userRot.vx = dy * sens * 0.4;
+        if (!userRot.hasRotated && (Math.abs(userRot.x) > 0.04 || Math.abs(userRot.y) > 0.04)) {
+          userRot.hasRotated = true;
+          onUserRotate?.(true);
+        }
+      } else if (layoutMode === 'scroll' && e.pointerType === 'mouse') {
+        const over = !isUiTarget(e.target) && hitBoxAt(e.clientX, e.clientY);
+        document.body.classList.toggle('is-over-3d', over);
+      }
+    },
+    { passive: true },
+  );
 
   const endDrag = (e) => {
     if (!userRot.dragging || (e.pointerId !== undefined && e.pointerId !== userRot.pointerId)) return;
     userRot.dragging = false;
     userRot.pointerId = null;
     container.classList.remove('is-dragging');
+    document.body.classList.remove('is-dragging-3d');
   };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('dblclick', () => resetRotation());
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+  addEventListener('dblclick', (e) => {
+    if (isUiTarget(e.target)) return;
+    if (e.target === canvas || (layoutMode === 'scroll' && hitBoxAt(e.clientX, e.clientY))) resetRotation();
+  });
 
   function resetRotation() {
     userRot.vx = 0;

@@ -150,6 +150,8 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background 0.3s, color 0.3s;
 }
+body.is-over-3d { cursor: grab; }
+body.is-dragging-3d { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 a { color: inherit; cursor: pointer; }
 button { font: inherit; color: inherit; cursor: pointer; }
 select, input, textarea { font: inherit; color: inherit; }
