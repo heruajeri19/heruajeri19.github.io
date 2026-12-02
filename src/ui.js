@@ -1,5 +1,5 @@
 /* ui.js — Render konten portofolio dari CMS store (bilingual ID/EN) + aksi Edit/Hapus Admin */
-import { LINKS } from './site.config.js';
+import { LINKS, LIVE_SYSTEM_URLS } from './site.config.js';
 import { h } from './demo.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -393,7 +393,7 @@ const LIVE_PORTS = { prism: 4101, mps: 4102, bcprc: 4103, pckg: 4104, pone: 4105
 const isLocalEnv = () => /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 
 async function attachLive(appEl, s, fsBtn, ui) {
-  const configuredUrl = (s.liveUrl || currentLiveUrls[s.id] || '').trim();
+  const configuredUrl = (s.liveUrl || currentLiveUrls[s.id] || LIVE_SYSTEM_URLS[s.id] || '').trim();
   let url = configuredUrl;
   if (!url) {
     if (!isLocalEnv()) return;
