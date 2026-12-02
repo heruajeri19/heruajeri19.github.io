@@ -151,3 +151,39 @@ export async function saveRemoteStore(store) {
   }
   return { target: 'supabase' };
 }
+
+export async function saveSystemOverridesToSupabase(overrides) {
+  const session = getAdminSession();
+  if (!isSupabaseEnabled() || !session?.token) {
+    throw new Error('Harus login sebagai Admin Supabase di /admin terlebih dahulu.');
+  }
+  const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/portfolio_store`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_CONFIG.anonKey,
+      Authorization: `Bearer ${session.token}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates',
+    },
+    body: JSON.stringify({ id: 'system_overrides', data: overrides, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal simpan ke Supabase: ${errText}`);
+  }
+  return true;
+}
+
+export async function fetchSystemOverridesFromSupabase() {
+  if (!isSupabaseEnabled()) return {};
+  try {
+    const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/portfolio_store?id=eq.system_overrides&select=data`, {
+      headers: { apikey: SUPABASE_CONFIG.anonKey },
+    });
+    if (!res.ok) return {};
+    const rows = await res.json();
+    return rows?.[0]?.data || {};
+  } catch {
+    return {};
+  }
+}

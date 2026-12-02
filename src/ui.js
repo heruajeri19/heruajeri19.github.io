@@ -16,6 +16,7 @@ let systemsExpanded = false;
 let activeLang = 'id';
 let currentData = null;
 let currentLiveUrls = {};
+let currentIsAdmin = false;
 let adminCallbacks = {};
 
 function makeAdminBar(onEdit, onDelete) {
@@ -40,6 +41,7 @@ export function renderPortfolio({ data, profile, liveSystems, lang, isAdmin, adm
   activeLang = lang;
   currentData = data;
   currentLiveUrls = liveSystems || {};
+  currentIsAdmin = !!isAdmin;
   adminCallbacks = admin || {};
   const { ui, stats, skillGroups, systems, cases, timeline, certs } = data;
 
@@ -394,35 +396,47 @@ const isLocalEnv = () => /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|
 
 async function attachLive(appEl, s, fsBtn, ui) {
   const configuredUrl = (s.liveUrl || currentLiveUrls[s.id] || LIVE_SYSTEM_URLS[s.id] || '').trim();
-  let url = configuredUrl;
-  if (!url) {
+  let baseUrl = configuredUrl;
+  if (!baseUrl) {
     if (!isLocalEnv()) return;
     const port = LIVE_PORTS[s.id];
     if (!port) return;
-    url = `http://${location.hostname || 'localhost'}:${port}/`;
+    baseUrl = `http://${location.hostname || 'localhost'}:${port}/`;
   }
+  const url = currentIsAdmin ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}adminMode=1` : baseUrl;
+
   const bar = appEl.querySelector('.app-bar');
   const mock = appEl.querySelector('.app-body');
   if (!bar || !mock) return;
   const badge = bar.querySelector('.app-badge');
-  const sw = h('button', { type: 'button', class: 'app-mode', text: activeLang === 'en' ? 'Connecting live...' : 'Memuat sistem asli...' });
-  sw.disabled = true;
+  const sw = h('button', { type: 'button', class: 'app-mode', text: activeLang === 'en' ? 'Show mockup' : 'Lihat preview tiruan' });
   bar.insertBefore(sw, fsBtn);
 
-  try {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 30000);
-    await fetch(url, { mode: 'no-cors', signal: ctl.signal });
-    clearTimeout(t);
-  } catch {
-    sw.textContent = activeLang === 'en' ? 'Open live app ↗' : 'Buka sistem asli ↗';
-    sw.disabled = false;
-    sw.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
-    return;
-  }
+  // Loading screen berpersentase yang halus (menghilangkan layar putih saat container bangun)
+  const pctEl = h('b', { class: 'sys-load-pct', text: '12%' });
+  const fillEl = h('i', { class: 'sys-load-fill' });
+  fillEl.style.width = '12%';
+  const stepEl = h('p', {
+    class: 'sys-load-step',
+    text: activeLang === 'en' ? `Waking ${s.code} container...` : `Menghubungkan server ${s.code}...`,
+  });
+  const loader = h(
+    'div',
+    { class: 'sys-loader' },
+    h(
+      'div',
+      { class: 'sys-loader-card' },
+      h('span', { class: 'sys-load-tag', text: `${s.code} · LIVE DEMO` }),
+      h('div', { class: 'sys-load-head' }, h('span', { text: activeLang === 'en' ? 'Preparing live system' : 'Menyiapkan sistem asli' }), pctEl),
+      h('div', { class: 'sys-load-track' }, fillEl),
+      stepEl,
+    ),
+  );
 
-  sw.disabled = false;
-  const frame = h('div', { class: 'app-live' }, h('iframe', { src: url, title: s.title + ' (live)', loading: 'lazy' }));
+  const iframe = h('iframe', { title: s.title + ' (live)' });
+  const frame = h('div', { class: 'app-live' }, loader, iframe);
+  mock.after(frame);
+
   let live = true;
   const apply = () => {
     mock.hidden = live;
@@ -434,8 +448,58 @@ async function attachLive(appEl, s, fsBtn, ui) {
     live = !live;
     apply();
   });
-  mock.after(frame);
   apply();
+
+  // Animasi persentase realistis (12% -> 92% selama wakeup, lalu 100% saat iframe selesai muat)
+  let pct = 12;
+  let done = false;
+  const setPct = (v, msg) => {
+    pct = Math.max(pct, Math.min(100, v));
+    pctEl.textContent = `${Math.round(pct)}%`;
+    fillEl.style.width = `${pct}%`;
+    if (msg) stepEl.textContent = msg;
+  };
+  const ticker = setInterval(() => {
+    if (done) return;
+    const step = pct < 50 ? 5.5 : pct < 80 ? 2.4 : 0.7;
+    const next = Math.min(93, pct + step);
+    const msg =
+      next < 45
+        ? activeLang === 'en' ? `Waking ${s.code} server...` : `Membangunkan server ${s.code}...`
+        : next < 78
+          ? activeLang === 'en' ? 'Loading TO-BE database...' : 'Memuat database TO-BE...'
+          : activeLang === 'en' ? 'Rendering interface...' : 'Menyiapkan antarmuka...';
+    setPct(next, msg);
+  }, 420);
+
+  const finishLoad = () => {
+    if (done) return;
+    done = true;
+    clearInterval(ticker);
+    setPct(100, activeLang === 'en' ? 'Ready!' : 'Siap digunakan!');
+    setTimeout(() => loader.classList.add('is-done'), 260);
+    setTimeout(() => loader.remove(), 650);
+  };
+
+  iframe.addEventListener('load', finishLoad);
+
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 35000);
+    await fetch(baseUrl, { mode: 'no-cors', signal: ctl.signal });
+    clearTimeout(t);
+    setPct(82, activeLang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
+    iframe.src = url;
+    // Fallback jika iframe.onload terlambat
+    setTimeout(finishLoad, 9000);
+  } catch {
+    done = true;
+    clearInterval(ticker);
+    live = false;
+    apply();
+    sw.textContent = activeLang === 'en' ? 'Open live app ↗' : 'Buka sistem asli ↗';
+    sw.onclick = () => window.open(url, '_blank', 'noopener');
+  }
 }
 
 export function enableFullscreen(appEl, btn) {

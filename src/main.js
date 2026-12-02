@@ -3,6 +3,7 @@
    ===================================================================== */
 import { resolveTheme, applyTheme, THEME_ORDER, THEME_LABELS } from './theme.js';
 import { renderPortfolio } from './ui.js';
+import { LIVE_SYSTEM_URLS } from './site.config.js';
 import {
   isSupabaseEnabled,
   getDefaultStore,
@@ -11,6 +12,7 @@ import {
   clearLocalStore,
   fetchRemoteStore,
   saveRemoteStore,
+  saveSystemOverridesToSupabase,
   loginAdmin,
   getAdminSession,
   logoutAdmin,
@@ -634,6 +636,34 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
     e.preventDefault();
     openAdminLogin();
+  }
+});
+
+/* ---------- Auto-wake server 5 sistem saat pengunjung membuka portofolio ---------- */
+(() => {
+  const sampleUrl = Object.values(LIVE_SYSTEM_URLS).find(Boolean);
+  if (!sampleUrl) return;
+  try {
+    const origin = new URL(sampleUrl).origin;
+    fetch(`${origin}/health`, { mode: 'no-cors' }).catch(() => {});
+  } catch {}
+})();
+
+/* ---------- Bridge postMessage dari iframe sistem untuk simpan AS-IS -> TO-BE permanen ke Supabase ---------- */
+addEventListener('message', async (e) => {
+  const msg = e.data;
+  if (!msg || msg.type !== 'SYS_SAVE_OVERRIDES') return;
+  if (!isAdmin) {
+    e.source?.postMessage({ type: 'SYS_SAVE_RESULT', ok: false, error: 'Login /admin terlebih dahulu.' }, '*');
+    return;
+  }
+  try {
+    await saveSystemOverridesToSupabase(msg.overrides || {});
+    e.source?.postMessage({ type: 'SYS_SAVE_RESULT', ok: true }, '*');
+    showToast('Perubahan teks sistem (AS-IS -> TO-BE) tersimpan permanen ke publik!');
+  } catch (err) {
+    e.source?.postMessage({ type: 'SYS_SAVE_RESULT', ok: false, error: err.message || 'Gagal simpan.' }, '*');
+    showToast(err.message || 'Gagal simpan ke Supabase.');
   }
 });
 
