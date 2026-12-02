@@ -2,7 +2,7 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Heru Ajeri Ramadhani · Packaging R&amp;D Engineer</title>
     <meta name="description" content="Portofolio interaktif 3D: kemasan TV, sistem digital engineering, dan perjalanan seorang Packaging R&D Engineer." />
     <meta property="og:type" content="website" />
@@ -10,14 +10,13 @@
     <meta property="og:description" content="Portofolio interaktif 3D: kemasan TV, tujuh sistem digital, dan perjalanan seorang Packaging R&D Engineer." />
     <meta property="og:image" content="https://heruajeri19.github.io/heruajeri/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f6f3ee" />
+    <meta name="theme-color" content="#e9e6de" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231c1917%27/%3E%3Crect x=%277%27 y=%2711%27 width=%2718%27 height=%2714%27 rx=%272%27 fill=%27%23c89b66%27/%3E%3Cpath d=%27M7 11l4-4h10l4 4z%27 fill=%27%23a47642%27/%3E%3Crect x=%2714%27 y=%2716%27 width=%274%27 height=%275%27 rx=%271%27 fill=%27%232f5d50%27/%3E%3C/svg%3E" />
     <meta name="color-scheme" content="light dark" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script>
-      /* Pasang tema sebelum render pertama supaya tidak berkedip */
       (function () {
         var valid = { editorial: 1, studio: 1, blueprint: 1 };
         var t = 'editorial', m = 'light';
@@ -36,115 +35,167 @@
     <link rel="stylesheet" href="/src/demo.css" />
   </head>
   <body>
-    <div class="grid-bg" id="gridbg" aria-hidden="true"></div>
-    <canvas id="gl" aria-hidden="true"></canvas>
-    <div class="callouts" id="callouts" aria-hidden="true"></div>
-
-    <header class="nav">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span data-bind="name"></span></a>
-      <nav class="nav-links" aria-label="Navigasi">
-        <a href="#impact" data-i18n="nav.impact">Dampak</a>
-        <a href="#craft" data-i18n="nav.craft">Keahlian</a>
-        <a href="#systems" data-i18n="nav.systems">Sistem</a>
-        <a href="#journey" data-i18n="nav.journey">Perjalanan</a>
-        <a href="#contact" data-i18n="nav.contact">Kontak</a>
-      </nav>
-      <div class="nav-right">
-        <button type="button" class="pill-btn phone-btn dev-only" id="phone-btn" aria-label="Preview tampilan HP">Preview HP</button>
-        <button type="button" class="pill-btn pill-btn--lang" id="lang-btn" aria-label="Switch language ID/EN">EN</button>
-        <button type="button" class="pill-btn" id="theme-btn" aria-label="Ganti tema tampilan"></button>
-        <button type="button" class="pill-btn pill-btn--icon" id="mode-btn" aria-label="Ganti mode terang atau gelap"></button>
-        <span class="counter"><span id="count">01</span> / 07</span>
+    <!-- Admin Bar (hanya tampil saat login di #/admin) -->
+    <div class="admin-bar" id="admin-bar" hidden>
+      <div class="admin-bar-left">
+        <span class="admin-badge">ADMIN MODE</span>
+        <span class="admin-tip">Double-click teks atau kartu untuk edit · Klik + untuk tambah</span>
       </div>
-    </header>
+      <div class="admin-bar-actions">
+        <button type="button" class="admin-btn" id="admin-profile-btn">Identitas &amp; Kontak</button>
+        <button type="button" class="admin-btn admin-btn--primary" id="admin-save-btn">Simpan</button>
+        <button type="button" class="admin-btn" id="admin-export-btn">Export JSON</button>
+        <button type="button" class="admin-btn" id="admin-import-btn">Import JSON</button>
+        <button type="button" class="admin-btn admin-btn--danger" id="admin-reset-btn">Reset</button>
+        <button type="button" class="admin-btn" id="admin-logout-btn">Keluar</button>
+        <input type="file" id="admin-import-file" accept="application/json" hidden />
+      </div>
+    </div>
 
-    <main id="story">
-      <!-- 1 · Hero -->
-      <section class="panel panel--left" id="top" data-panel>
-        <div class="copy">
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="hero-eyebrow">Portofolio · Packaging R&amp;D</span></p>
-          <h1 class="reveal" id="hero-title">Merancang <em>kemasan.</em> Membangun <em>sistem.</em></h1>
-          <p class="lead reveal" id="hero-lead"></p>
-          <p class="hint reveal" id="hero-hint">Geser objek 3D untuk putar · Scroll untuk membuka ↓</p>
+    <div class="page-shell">
+      <header class="nav">
+        <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span data-bind="name"></span></a>
+        <nav class="nav-links" aria-label="Navigasi">
+          <a href="#impact" data-i18n="nav.impact">Dampak</a>
+          <a href="#craft" data-i18n="nav.craft">Keahlian</a>
+          <a href="#systems" data-i18n="nav.systems">Sistem</a>
+          <a href="#cases" data-i18n="nav.cases">Studi Kasus</a>
+          <a href="#journey" data-i18n="nav.journey">Perjalanan</a>
+          <a href="#contact" data-i18n="nav.contact">Kontak</a>
+        </nav>
+        <div class="nav-right">
+          <button type="button" class="pill-btn pill-btn--lang" id="lang-btn" aria-label="Switch language ID/EN">EN</button>
+          <button type="button" class="pill-btn" id="theme-btn" aria-label="Ganti tema tampilan"></button>
+          <button type="button" class="pill-btn pill-btn--icon" id="mode-btn" aria-label="Ganti mode terang atau gelap"></button>
         </div>
-      </section>
+      </header>
 
-      <!-- 2 · Dampak -->
-      <section class="panel panel--right" id="impact" data-panel>
-        <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="impact-eyebrow">01 · Dampak</span></p>
-          <h2 class="reveal" id="impact-title">Hasil yang <em>terukur.</em></h2>
-          <p class="lead reveal" id="impact-lead"></p>
+      <main id="story" class="page-main">
+        <!-- 1 · Hero Split: Pengenalan + Panggung 3D Interaktif -->
+        <section class="section hero" id="top" data-panel>
+          <div class="hero-copy">
+            <p class="eyebrow" data-edit="ui.heroEyebrow"><span class="dot"></span> <span id="hero-eyebrow">Portofolio · Packaging R&amp;D</span></p>
+            <h1 id="hero-title" data-edit="ui.heroTitle" data-edit-html="1">Merancang <em>kemasan.</em> Membangun <em>sistem.</em></h1>
+            <p class="lead" id="hero-lead" data-edit="ui.heroLead" data-edit-html="1"></p>
+            <div class="hero-actions">
+              <a class="button" href="#contact" id="hero-cta-contact">Hubungi Saya</a>
+              <a class="button button--ghost" href="CV.pdf" id="hero-cv-link" download hidden>Unduh CV (PDF)</a>
+            </div>
+          </div>
+
+          <div class="stage-3d" id="stage-3d">
+            <canvas id="gl" aria-label="Model 3D kemasan TV interaktif"></canvas>
+            <div class="callouts" id="callouts" aria-hidden="true"></div>
+            <div class="stage-bar">
+              <div class="stage-poses" role="group" aria-label="Mode tampilan 3D">
+                <button type="button" class="stage-btn is-active" data-pose="closed" id="pose-closed">Tutup</button>
+                <button type="button" class="stage-btn" data-pose="open" id="pose-open">Buka</button>
+                <button type="button" class="stage-btn" data-pose="exploded" id="pose-exploded">Uraikan</button>
+              </div>
+              <div class="stage-utils">
+                <button type="button" class="stage-btn" id="scene-reset" hidden>Reset</button>
+                <button type="button" class="stage-btn" id="stage-fs" aria-label="Layar penuh 3D" title="Layar penuh 3D">⛶</button>
+              </div>
+            </div>
+            <p class="stage-caption" id="hero-hint">Geser objek 3D untuk memutar bebas</p>
+          </div>
+        </section>
+
+        <!-- 2 · Dampak -->
+        <section class="section" id="impact" data-panel>
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow" data-edit="ui.impactEyebrow"><span class="dot"></span> <span id="impact-eyebrow">01 · Dampak</span></p>
+              <h2 id="impact-title" data-edit="ui.impactTitle" data-edit-html="1">Hasil yang <em>terukur.</em></h2>
+              <p class="lead" id="impact-lead" data-edit="ui.impactLead"></p>
+            </div>
+            <button type="button" class="admin-add-btn" id="add-stat-btn" hidden>+ Tambah Dampak</button>
+          </div>
           <div class="stats" id="stats"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 3 · Keahlian -->
-      <section class="panel panel--left" id="craft" data-panel>
-        <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="craft-eyebrow">02 · Keahlian</span></p>
-          <h2 class="reveal" id="craft-title">Dari <em>EPS</em> sampai label.</h2>
-          <p class="lead reveal" id="craft-lead"></p>
+        <!-- 3 · Keahlian -->
+        <section class="section" id="craft" data-panel>
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow" data-edit="ui.craftEyebrow"><span class="dot"></span> <span id="craft-eyebrow">02 · Keahlian</span></p>
+              <h2 id="craft-title" data-edit="ui.craftTitle" data-edit-html="1">Dari <em>EPS</em> sampai label.</h2>
+              <p class="lead" id="craft-lead" data-edit="ui.craftLead" data-edit-html="1"></p>
+            </div>
+            <button type="button" class="admin-add-btn" id="add-skill-group-btn" hidden>+ Tambah Kategori</button>
+          </div>
           <div class="skills" id="skills"></div>
           <div class="gallery-wrap" id="gallery-wrap" hidden>
             <h3 class="mini" id="gallery-title">Karya &amp; render</h3>
             <div class="gallery" id="gallery"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 4 · Sistem DX -->
-      <section class="panel panel--wide" id="systems" data-panel>
-        <div class="wide">
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="systems-eyebrow">03 · Digital Transformation</span></p>
-          <h2 class="reveal" id="systems-title">Tujuh sistem yang saya <em>bangun.</em></h2>
-          <p class="lead reveal" id="systems-lead"></p>
+        <!-- 4 · Sistem DX -->
+        <section class="section" id="systems" data-panel>
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow" data-edit="ui.systemsEyebrow"><span class="dot"></span> <span id="systems-eyebrow">03 · Digital Transformation</span></p>
+              <h2 id="systems-title" data-edit="ui.systemsTitle" data-edit-html="1">Tujuh sistem yang saya <em>bangun.</em></h2>
+              <p class="lead" id="systems-lead" data-edit="ui.systemsLead" data-edit-html="1"></p>
+            </div>
+            <button type="button" class="admin-add-btn" id="add-system-btn" hidden>+ Tambah Sistem</button>
+          </div>
           <div class="systems-grid" id="systems-grid"></div>
-          <div class="systems-more reveal"><button type="button" class="pill-btn" id="systems-more" aria-expanded="false">Lihat 4 sistem lainnya ↓</button></div>
-          <p class="fine reveal" id="systems-fine"></p>
-        </div>
-      </section>
+          <div class="systems-more"><button type="button" class="pill-btn" id="systems-more" aria-expanded="false">Lihat 4 sistem lainnya ↓</button></div>
+          <p class="fine" id="systems-fine" data-edit="ui.systemsFine"></p>
+        </section>
 
-      <!-- 5 · Studi kasus -->
-      <section class="panel panel--left" id="cases" data-panel>
-        <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="cases-eyebrow">04 · Studi Kasus</span></p>
-          <h2 class="reveal" id="cases-title">Tiga cerita, <em>satu pola.</em></h2>
-          <p class="lead reveal" id="cases-lead"></p>
+        <!-- 5 · Studi kasus -->
+        <section class="section" id="cases" data-panel>
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow" data-edit="ui.casesEyebrow"><span class="dot"></span> <span id="cases-eyebrow">04 · Studi Kasus</span></p>
+              <h2 id="cases-title" data-edit="ui.casesTitle" data-edit-html="1">Tiga cerita, <em>satu pola.</em></h2>
+              <p class="lead" id="cases-lead" data-edit="ui.casesLead"></p>
+            </div>
+            <button type="button" class="admin-add-btn" id="add-case-btn" hidden>+ Tambah Studi Kasus</button>
+          </div>
           <div class="cases" id="cases-list"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 6 · Perjalanan -->
-      <section class="panel panel--right" id="journey" data-panel>
-        <div class="copy copy--wide">
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="journey-eyebrow">05 · Perjalanan</span></p>
-          <h2 class="reveal" id="journey-title">Dari kampus ke <em>HQ Korea.</em></h2>
+        <!-- 6 · Perjalanan -->
+        <section class="section" id="journey" data-panel>
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow" data-edit="ui.journeyEyebrow"><span class="dot"></span> <span id="journey-eyebrow">05 · Perjalanan</span></p>
+              <h2 id="journey-title" data-edit="ui.journeyTitle" data-edit-html="1">Dari kampus ke <em>HQ Korea.</em></h2>
+            </div>
+            <button type="button" class="admin-add-btn" id="add-timeline-btn" hidden>+ Tambah Perjalanan</button>
+          </div>
           <ol class="timeline" id="timeline"></ol>
-          <h3 class="mini reveal" id="certs-title">Sertifikasi &amp; bahasa</h3>
-          <ul class="chips reveal" id="certs"></ul>
-        </div>
-      </section>
+          <div class="certs-head">
+            <h3 class="mini" id="certs-title">Sertifikasi &amp; bahasa</h3>
+            <button type="button" class="admin-add-btn" id="add-cert-btn" hidden>+ Tambah Sertifikasi</button>
+          </div>
+          <ul class="chips" id="certs"></ul>
+        </section>
 
-      <!-- 7 · Kontak -->
-      <section class="panel panel--left" id="contact" data-panel>
-        <div class="copy">
-          <img class="avatar reveal" id="avatar" alt="Foto profil" width="80" height="80" hidden />
-          <p class="eyebrow reveal"><span class="dot"></span> <span id="contact-eyebrow">06 · Kontak</span></p>
-          <h2 class="reveal" id="contact-title">Mari <em>ngobrol.</em></h2>
-          <p class="lead reveal" id="contact-lead"></p>
-          <div class="contact-links reveal" id="contact-links"></div>
-          <a class="button reveal" href="#top" id="to-top">Kembali ke atas ↑</a>
-          <a class="button button--ghost reveal" href="CV.pdf" id="cv-link" download hidden>Unduh CV (PDF)</a>
-        </div>
-      </section>
-    </main>
+        <!-- 7 · Kontak -->
+        <section class="section section--contact" id="contact" data-panel>
+          <div class="contact-card">
+            <img class="avatar" id="avatar" alt="Foto profil" width="84" height="84" hidden />
+            <p class="eyebrow" data-edit="ui.contactEyebrow"><span class="dot"></span> <span id="contact-eyebrow">06 · Kontak</span></p>
+            <h2 id="contact-title" data-edit="ui.contactTitle" data-edit-html="1">Mari <em>ngobrol.</em></h2>
+            <p class="lead" id="contact-lead" data-edit="ui.contactLead"></p>
+            <div class="contact-links" id="contact-links"></div>
+            <div class="contact-actions">
+              <a class="button" href="#top" id="to-top">Kembali ke atas ↑</a>
+              <a class="button button--ghost" href="CV.pdf" id="cv-link" download hidden>Unduh CV (PDF)</a>
+            </div>
+          </div>
+        </section>
+      </main>
 
-    <!-- Kontrol 3D interaktif -->
-    <div class="scene-controls" aria-label="Kontrol objek 3D">
-      <span class="scene-hint" id="scene-hint">Geser 3D untuk putar</span>
-      <button type="button" class="scene-btn" id="scene-explode" aria-pressed="false">Uraikan 3D</button>
-      <button type="button" class="scene-btn" id="scene-reset" hidden>Reset sudut</button>
+      <footer class="page-footer">
+        <span data-bind="name"></span>
+        <a href="#/admin" class="footer-admin-link" id="footer-admin-link">Admin</a>
+      </footer>
     </div>
 
     <div class="progress" aria-hidden="true"><i id="bar"></i></div>
@@ -154,56 +205,40 @@
       <img id="lightbox-img" alt="" />
     </dialog>
 
-    <!-- Preview HP: lokal / ?edit=1 -->
-    <div class="phone-overlay" id="phone" hidden role="dialog" aria-modal="true" aria-label="Preview tampilan HP">
-      <div class="phone-bar">
-        <b>Preview HP</b>
-        <select id="phone-device" aria-label="Pilih perangkat">
-          <option value="390x844">iPhone · 390×844</option>
-          <option value="360x800">Android · 360×800</option>
-          <option value="320x568">HP kecil · 320×568</option>
-          <option value="768x1024">Tablet · 768×1024</option>
-        </select>
-        <button type="button" id="phone-rotate">Putar</button>
-        <button type="button" id="phone-reload">Muat ulang</button>
-        <button type="button" id="phone-close" aria-label="Tutup preview">✕</button>
-      </div>
-      <div class="phone-stage" id="phone-stage">
-        <div class="phone-frame" id="phone-frame"><i class="phone-notch" aria-hidden="true"></i><iframe id="phone-iframe" title="Tampilan di HP"></iframe></div>
-      </div>
-      <p class="phone-tip">Untuk mencoba di HP asli: jalankan <code>npm run dev</code>, lalu buka alamat <b>Network</b> yang tampil di terminal (satu Wi-Fi).</p>
-    </div>
-
     <!-- Modal detail sistem -->
     <dialog id="sys-modal" class="modal" aria-labelledby="sys-modal-title">
       <button type="button" class="modal-close" id="sys-modal-close" aria-label="Tutup">✕</button>
       <div id="sys-modal-body"></div>
     </dialog>
 
-    <!-- Panel pengaturan (lokal / ?edit=1) -->
-    <button type="button" class="gear dev-only" id="settings-btn" aria-label="Buka pengaturan portofolio" aria-expanded="false" aria-controls="settings">⚙</button>
-    <aside class="settings" id="settings" hidden aria-label="Pengaturan portofolio">
-      <header>
-        <h2>Pengaturan</h2>
-        <button type="button" id="settings-close" aria-label="Tutup pengaturan">✕</button>
-      </header>
-      <p class="fine">Perubahan langsung tampil dan disimpan di browser ini. Untuk permanen di publik, ubah file <code>src/site.config.js</code>.</p>
-      <form id="settings-form" onsubmit="return false"></form>
-      <fieldset class="media-set">
-        <legend>Foto &amp; karya</legend>
-        <label><span>Foto profil</span><input type="file" id="media-profile" accept="image/*" /></label>
-        <label><span>Karya / render (boleh banyak)</span><input type="file" id="media-gallery" accept="image/*" multiple /></label>
-        <div class="thumbs" id="media-thumbs"></div>
-        <button type="button" class="mini-btn" id="media-clear">Hapus semua foto</button>
-        <p class="fine">Disimpan hanya di browser ini; gambar diperkecil otomatis.</p>
-      </fieldset>
-      <div class="settings-actions">
-        <button type="button" id="settings-export">Ekspor JSON</button>
-        <button type="button" id="settings-import">Impor JSON</button>
-        <button type="button" id="settings-reset" class="danger">Reset</button>
-        <input type="file" id="settings-file" accept="application/json" hidden />
-      </div>
-    </aside>
+    <!-- Modal Login Admin (#/admin) -->
+    <dialog id="admin-login-modal" class="modal modal--sm" aria-labelledby="admin-login-title">
+      <button type="button" class="modal-close" id="admin-login-close" aria-label="Tutup">✕</button>
+      <h2 id="admin-login-title">Masuk Mode Admin</h2>
+      <p class="fine" id="admin-login-hint"></p>
+      <form id="admin-login-form" class="admin-form">
+        <div id="admin-supabase-fields" hidden>
+          <label><span>Email Admin</span><input type="email" name="email" autocomplete="username" /></label>
+          <label><span>Password</span><input type="password" name="password" autocomplete="current-password" /></label>
+        </div>
+        <div id="admin-pin-fields">
+          <label><span>PIN Admin (default: 2026)</span><input type="password" name="pin" inputmode="numeric" placeholder="2026" /></label>
+        </div>
+        <p class="admin-error" id="admin-login-error" hidden></p>
+        <div class="admin-form-actions">
+          <button type="submit" class="button">Masuk Admin</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal Editor Universal (Double-Click Edit / Tambah / Hapus) -->
+    <dialog id="admin-editor-modal" class="modal modal--sm" aria-labelledby="admin-editor-title">
+      <button type="button" class="modal-close" id="admin-editor-close" aria-label="Tutup">✕</button>
+      <h2 id="admin-editor-title">Edit Konten</h2>
+      <form id="admin-editor-form" class="admin-form"></form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

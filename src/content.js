@@ -9,9 +9,9 @@ const CONTENT = {
       nav: { impact: 'Dampak', craft: 'Keahlian', systems: 'Sistem', journey: 'Perjalanan', contact: 'Kontak' },
       heroEyebrow: 'Portofolio · Packaging R&D',
       heroTitle: 'Merancang <em>kemasan.</em> Membangun <em>sistem.</em>',
-      heroLead: (name, role, company) =>
-        `Halo, saya <strong>${name}</strong>, ${role} di ${company}. Saya merancang <strong>kemasan TV</strong> (kardus, bantalan EPS, buku panduan, dan label) agar produk tiba dengan aman, sekaligus membangun sistem digital untuk tim engineering. <strong>Geser kotak 3D</strong> untuk memutar bebas, atau scroll untuk membukanya.`,
-      heroHint: 'Geser objek 3D untuk putar · Scroll untuk membuka ↓',
+      heroLead:
+        'Halo, saya <strong>{name}</strong>, {role} di {company}. Saya merancang <strong>kemasan TV</strong> (kardus, bantalan EPS, buku panduan, dan label) agar produk tiba dengan aman, sekaligus membangun sistem digital untuk tim engineering.',
+      heroHint: 'Geser objek 3D untuk memutar bebas',
       impactEyebrow: '01 · Dampak',
       impactTitle: 'Hasil yang <em>terukur.</em>',
       impactLead: 'Empat tahun di industri consumer electronics: mulai dari efisiensi material, memimpin tim, hingga menjaga akurasi dokumen teknis tanpa cacat.',
@@ -22,7 +22,7 @@ const CONTENT = {
       systemsEyebrow: '03 · Digital Transformation',
       systemsTitle: 'Tujuh sistem yang saya <em>bangun.</em>',
       systemsLead: 'Aplikasi internal untuk memverifikasi BOM, menata alur approval, menyatukan jadwal produksi, dan menghubungkan semuanya dalam satu portal. Klik kartu untuk melihat <strong>tujuan</strong>, <strong>fitur</strong>, dan <strong>preview interaktif</strong>.',
-      systemsMore: (n) => `Lihat ${n} sistem lainnya ↓`,
+      systemsMore: 'Lihat {n} sistem lainnya ↓',
       systemsLess: 'Sembunyikan ↑',
       systemsFine: 'Demi keamanan informasi, seluruh contoh data pada preview menggunakan data sintetis (TO-BE) dan tidak memuat data asli perusahaan.',
       casesEyebrow: '04 · Studi Kasus',
@@ -282,9 +282,9 @@ const CONTENT = {
       nav: { impact: 'Impact', craft: 'Expertise', systems: 'Systems', journey: 'Journey', contact: 'Contact' },
       heroEyebrow: 'Portfolio · Packaging R&D',
       heroTitle: 'Designing <em>packaging.</em> Building <em>systems.</em>',
-      heroLead: (name, role, company) =>
-        `Hi, I am <strong>${name}</strong>, ${role} at ${company}. I engineer <strong>TV packaging</strong> (corrugated cartons, EPS cushions, manuals, and labels) so products arrive safely, and build internal digital systems for engineering teams. <strong>Drag the 3D box</strong> to rotate freely, or scroll to unbox it.`,
-      heroHint: 'Drag 3D object to rotate · Scroll to unbox ↓',
+      heroLead:
+        'Hi, I am <strong>{name}</strong>, {role} at {company}. I engineer <strong>TV packaging</strong> (corrugated cartons, EPS cushions, manuals, and labels) so products arrive safely, and build internal digital systems for engineering teams.',
+      heroHint: 'Drag 3D object to rotate freely',
       impactEyebrow: '01 · Impact',
       impactTitle: 'Measurable <em>results.</em>',
       impactLead: 'Four years in consumer electronics: driving material cost efficiency, leading engineering teams, and ensuring zero-defect technical documentation.',
@@ -295,7 +295,7 @@ const CONTENT = {
       systemsEyebrow: '03 · Digital Transformation',
       systemsTitle: 'Seven systems I <em>built.</em>',
       systemsLead: 'Internal tools to verify BOMs, streamline approvals, unify production schedules, and connect everything in one portal. Click any card to view its <strong>purpose</strong>, <strong>features</strong>, and <strong>interactive preview</strong>.',
-      systemsMore: (n) => `Show ${n} more systems ↓`,
+      systemsMore: 'Show {n} more systems ↓',
       systemsLess: 'Show less ↑',
       systemsFine: 'For confidentiality, all preview screens use anonymized synthetic (TO-BE) data and contain no proprietary company records.',
       casesEyebrow: '04 · Case Studies',

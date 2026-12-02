@@ -37,6 +37,15 @@ export const LIVE_SYSTEM_URLS = {
   pone: '',
 };
 
+/* Konfigurasi Supabase untuk menyimpan perubahan /admin ke publik.
+   Isi url & anonKey dari Project Settings -> API di supabase.com (gratis).
+   Jika kosong, /admin tetap bisa dipakai di lokal dengan localPin (default: 2026). */
+export const SUPABASE_CONFIG = {
+  url: '',
+  anonKey: '',
+  localPin: '2026',
+};
+
 /* Definisi field untuk panel pengaturan ⚙ */
 export const FIELDS = [
   { key: 'name', label: 'Nama lengkap', type: 'text', group: 'Identitas' },

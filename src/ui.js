@@ -1,9 +1,6 @@
-/* ui.js — merender bagian halaman bilingual (ID / EN) dan mengatur modal detail sistem */
-import { getContent } from './content.js';
-import { LINKS, LIVE_SYSTEM_URLS } from './site.config.js';
+/* ui.js — Render konten portofolio dari CMS store (bilingual ID/EN) + aksi Edit/Hapus Admin */
+import { LINKS } from './site.config.js';
 import { h } from './demo.js';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -14,157 +11,260 @@ function el(tag, className, html) {
   return n;
 }
 
-let activeLang = 'id';
-let modalInitialized = false;
-let modalHooks = {};
+let modalBound = false;
 let systemsExpanded = false;
+let activeLang = 'id';
+let currentData = null;
+let currentLiveUrls = {};
+let adminCallbacks = {};
 
-export function renderStats(lang = activeLang, instant = false) {
-  const { stats } = getContent(lang);
-  const host = $('#stats');
-  host.replaceChildren();
-  stats.forEach((s) => {
-    const card = el('div', 'stat reveal');
+function makeAdminBar(onEdit, onDelete) {
+  const bar = el('div', 'item-admin-bar');
+  const editBtn = el('button', 'mini-act', 'Edit');
+  editBtn.type = 'button';
+  editBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onEdit();
+  });
+  const delBtn = el('button', 'mini-act mini-act--del', 'Hapus');
+  delBtn.type = 'button';
+  delBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onDelete();
+  });
+  bar.append(editBtn, delBtn);
+  return bar;
+}
+
+export function renderPortfolio({ data, profile, liveSystems, lang, isAdmin, admin }) {
+  activeLang = lang;
+  currentData = data;
+  currentLiveUrls = liveSystems || {};
+  adminCallbacks = admin || {};
+  const { ui, stats, skillGroups, systems, cases, timeline, certs } = data;
+
+  // Navbar
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const [, key] = node.dataset.i18n.split('.');
+    if (key === 'cases') node.textContent = lang === 'en' ? 'Case Studies' : 'Studi Kasus';
+    else if (ui.nav?.[key]) node.textContent = ui.nav[key];
+  });
+
+  // Hero & static texts
+  $('#hero-eyebrow').textContent = ui.heroEyebrow;
+  $('#hero-title').innerHTML = ui.heroTitle;
+  const leadStr = String(ui.heroLead || '')
+    .replaceAll('{name}', profile.name || '')
+    .replaceAll('{role}', profile.role || '')
+    .replaceAll('{company}', profile.company || '');
+  $('#hero-lead').innerHTML = leadStr;
+  $('#hero-hint').textContent = ui.heroHint;
+  $('#hero-cta-contact').textContent = lang === 'en' ? 'Get in touch' : 'Hubungi Saya';
+  $('#hero-cv-link').textContent = ui.downloadCv;
+
+  $('#pose-closed').textContent = lang === 'en' ? 'Closed' : 'Tutup';
+  $('#pose-open').textContent = lang === 'en' ? 'Open' : 'Buka';
+  $('#pose-exploded').textContent = lang === 'en' ? 'Explode' : 'Uraikan';
+  $('#scene-reset').textContent = lang === 'en' ? 'Reset' : 'Reset';
+
+  $('#impact-eyebrow').textContent = ui.impactEyebrow;
+  $('#impact-title').innerHTML = ui.impactTitle;
+  $('#impact-lead').textContent = ui.impactLead;
+
+  $('#craft-eyebrow').textContent = ui.craftEyebrow;
+  $('#craft-title').innerHTML = ui.craftTitle;
+  $('#craft-lead').innerHTML = ui.craftLead;
+  $('#gallery-title').textContent = ui.galleryTitle;
+
+  $('#systems-eyebrow').textContent = ui.systemsEyebrow;
+  $('#systems-title').innerHTML = ui.systemsTitle;
+  $('#systems-lead').innerHTML = ui.systemsLead;
+  $('#systems-fine').textContent = ui.systemsFine;
+
+  $('#cases-eyebrow').textContent = ui.casesEyebrow;
+  $('#cases-title').innerHTML = ui.casesTitle;
+  $('#cases-lead').textContent = ui.casesLead;
+
+  $('#journey-eyebrow').textContent = ui.journeyEyebrow;
+  $('#journey-title').innerHTML = ui.journeyTitle;
+  $('#certs-title').textContent = ui.certsTitle;
+
+  $('#contact-eyebrow').textContent = ui.contactEyebrow;
+  $('#contact-title').innerHTML = ui.contactTitle;
+  $('#contact-lead').textContent = ui.contactLead;
+  $('#to-top').textContent = ui.toTop;
+  $('#cv-link').textContent = ui.downloadCv;
+
+  // Toggle "+ Tambah" buttons for Admin
+  document.querySelectorAll('.admin-add-btn').forEach((b) => (b.hidden = !isAdmin));
+
+  // 1. Stats
+  const statsHost = $('#stats');
+  statsHost.replaceChildren();
+  stats.forEach((s, idx) => {
+    const card = el('div', 'stat');
     card.innerHTML = `
-      <div class="stat-num"><span>${s.prefix ?? ''}</span><b data-count="${s.value}">${instant ? s.value : 0}</b><span>${s.suffix ?? ''}</span></div>
+      <div class="stat-num"><span>${s.prefix ?? ''}</span><b>${s.value}</b><span>${s.suffix ?? ''}</span></div>
       <p class="stat-label">${s.label}</p>
       <p class="stat-note">${s.note}</p>`;
-    host.append(card);
+    card.append(makeAdminBar(() => adminCallbacks.editStat?.(idx), () => adminCallbacks.deleteStat?.(idx)));
+    card.addEventListener('dblclick', () => isAdmin && adminCallbacks.editStat?.(idx));
+    statsHost.append(card);
   });
-}
 
-export function renderCases(lang = activeLang) {
-  const { cases } = getContent(lang);
-  const host = $('#cases-list');
-  host.replaceChildren();
-  cases.forEach((k) => {
-    const card = el('article', 'case reveal');
-    card.innerHTML = `
-      <p class="case-tag">${k.tag}</p>
-      <h3>${k.title}</h3>
-      <p class="case-metric"><b>${k.metric}</b><span>${k.metricNote}</span></p>
-      <ul>${k.did.map((d) => `<li>${d}</li>`).join('')}</ul>
-      <p class="case-result">${k.result}</p>`;
-    host.append(card);
+  // 2. Skills
+  const skillsHost = $('#skills');
+  skillsHost.replaceChildren();
+  skillGroups.forEach((g, gIdx) => {
+    const box = el('div', 'skill-group');
+    const head = el('div', 'skill-group-head');
+    const title = el('h3', null, g.title);
+    title.addEventListener('dblclick', () => isAdmin && adminCallbacks.editSkillGroup?.(gIdx));
+    head.append(title);
+    if (isAdmin) {
+      const grpBtns = el('div', null);
+      grpBtns.style.display = 'flex';
+      grpBtns.style.gap = '4px';
+      const addChip = el('button', 'mini-act', '+ Skill');
+      addChip.type = 'button';
+      addChip.addEventListener('click', () => adminCallbacks.addSkillItem?.(gIdx));
+      const editGrp = el('button', 'mini-act', 'Edit');
+      editGrp.type = 'button';
+      editGrp.addEventListener('click', () => adminCallbacks.editSkillGroup?.(gIdx));
+      const delGrp = el('button', 'mini-act mini-act--del', 'Hapus');
+      delGrp.type = 'button';
+      delGrp.addEventListener('click', () => adminCallbacks.deleteSkillGroup?.(gIdx));
+      grpBtns.append(addChip, editGrp, delGrp);
+      head.append(grpBtns);
+    }
+    const ul = el('ul');
+    g.items.forEach((item, iIdx) => {
+      const li = el('li');
+      const txt = el('span', null, item);
+      li.append(txt);
+      li.addEventListener('dblclick', (e) => {
+        if (!isAdmin) return;
+        e.stopPropagation();
+        adminCallbacks.editSkillItem?.(gIdx, iIdx);
+      });
+      const del = el('button', 'chip-del', '×');
+      del.type = 'button';
+      del.title = 'Hapus skill';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        adminCallbacks.deleteSkillItem?.(gIdx, iIdx);
+      });
+      li.append(del);
+      ul.append(li);
+    });
+    box.append(head, ul);
+    skillsHost.append(box);
   });
-}
 
-export function renderSkills(lang = activeLang) {
-  const { skillGroups } = getContent(lang);
-  const host = $('#skills');
-  host.replaceChildren();
-  skillGroups.forEach((g) => {
-    const box = el('div', 'skill-group reveal');
-    box.innerHTML = `<h3>${g.title}</h3><ul>${g.items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
-    host.append(box);
-  });
-}
-
-export function renderTimeline(lang = activeLang) {
-  const { timeline, certs } = getContent(lang);
-  const host = $('#timeline');
-  host.replaceChildren();
-  timeline.forEach((t) => {
-    const li = el('li', 'tl-item reveal');
-    li.innerHTML = `<span class="tl-when">${t.when}</span><div><h3>${t.title}</h3><p>${t.text}</p></div>`;
-    host.append(li);
-  });
-  const certHost = $('#certs');
-  certHost.replaceChildren();
-  certs.forEach((c) => certHost.append(el('li', null, c)));
-}
-
-/* ---------- Kartu sistem + modal ---------- */
-export function renderSystems(hooks, lang = activeLang) {
-  if (hooks) modalHooks = hooks;
-  activeLang = lang;
-  const { systems, ui } = getContent(lang);
+  // 3. Systems
   const grid = $('#systems-grid');
-  const dlg = $('#sys-modal');
-  const body = $('#sys-modal-body');
-  const more = $('#systems-more');
-  let lastFocus = null;
-
   grid.replaceChildren();
-  grid.classList.toggle('is-open', systemsExpanded);
-
+  grid.classList.toggle('is-open', systemsExpanded || isAdmin);
   systems.forEach((s, i) => {
-    const card = el('button', 'card reveal');
-    card.type = 'button';
+    const card = el('div', 'card');
+    card.role = 'button';
+    card.tabIndex = 0;
     card.dataset.id = s.id;
     card.innerHTML = `
       <span class="card-idx">${String(i + 1).padStart(2, '0')}</span>
       <span class="card-code">${s.code}</span>
       <span class="card-benefit">${s.benefit}</span>
       <span class="card-title">${s.title}</span>
-      <span class="card-chips">${s.highlights.map((f) => `<i>${f}</i>`).join('')}</span>
+      <span class="card-chips">${(s.highlights || []).map((f) => `<i>${f}</i>`).join('')}</span>
       <span class="card-more">${ui.cardMore}</span>`;
-    card.addEventListener('click', () => open(s, card));
-    if (!s.featured) card.classList.add('is-extra');
+    card.append(makeAdminBar(() => adminCallbacks.editSystem?.(i), () => adminCallbacks.deleteSystem?.(i)));
+    card.addEventListener('click', () => openSystemModal(s, card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openSystemModal(s, card);
+      }
+    });
+    card.addEventListener('dblclick', (e) => {
+      if (!isAdmin) return;
+      e.stopPropagation();
+      adminCallbacks.editSystem?.(i);
+    });
+    if (!s.featured && !isAdmin) card.classList.add('is-extra');
     grid.append(card);
   });
 
-  const extraCount = grid.querySelectorAll('.is-extra').length;
-  more.setAttribute('aria-expanded', String(systemsExpanded));
-  more.textContent = systemsExpanded ? ui.systemsLess : ui.systemsMore(extraCount);
+  const moreBtn = $('#systems-more');
+  const extraCount = systems.filter((s) => !s.featured).length;
+  moreBtn.hidden = isAdmin || extraCount === 0;
+  moreBtn.setAttribute('aria-expanded', String(systemsExpanded));
+  moreBtn.textContent = systemsExpanded ? ui.systemsLess : String(ui.systemsMore || '').replace('{n}', String(extraCount));
 
-  if (!modalInitialized) {
-    modalInitialized = true;
-    more.addEventListener('click', () => {
-      const curUi = getContent(activeLang).ui;
-      const extras = grid.querySelectorAll('.is-extra');
+  if (!modalBound) {
+    modalBound = true;
+    moreBtn.addEventListener('click', () => {
       systemsExpanded = grid.classList.toggle('is-open');
-      more.setAttribute('aria-expanded', String(systemsExpanded));
-      more.textContent = systemsExpanded ? curUi.systemsLess : curUi.systemsMore(extras.length);
-      if (systemsExpanded) gsap.fromTo(extras, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: 'power2.out', overwrite: true });
-      ScrollTrigger.refresh();
+      const curUi = currentData.ui;
+      const cnt = currentData.systems.filter((s) => !s.featured).length;
+      moreBtn.setAttribute('aria-expanded', String(systemsExpanded));
+      moreBtn.textContent = systemsExpanded ? curUi.systemsLess : String(curUi.systemsMore || '').replace('{n}', String(cnt));
     });
-
-    const close = () => dlg.close();
-    $('#sys-modal-close').addEventListener('click', close);
+    const dlg = $('#sys-modal');
+    $('#sys-modal-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => {
-      if (e.target === dlg) close();
-    });
-    dlg.addEventListener('close', () => {
-      modalHooks.onModalClose?.();
-      lastFocus?.focus({ preventScroll: true });
+      if (e.target === dlg) dlg.close();
     });
   }
 
-  function open(s, from) {
-    const curUi = getContent(activeLang).ui;
-    lastFocus = from;
-    body.innerHTML = `
-      <p class="eyebrow"><span class="dot"></span> ${curUi.modalEyebrow} · ${s.code}</p>
-      <h2 id="sys-modal-title">${s.title}</h2>
-      <p class="modal-purpose"><strong>${curUi.modalPurposeLabel}</strong> ${s.purpose}</p>
-      <div id="sys-app"></div>
-      <div class="modal-cols">
-        <section>
-          <h3>${curUi.modalFeaturesTitle}</h3>
-          <ul class="feat">${s.features.map((f) => `<li>${f}</li>`).join('')}</ul>
-        </section>
-        <section>
-          <h3>${curUi.modalStackTitle}</h3>
-          <ul class="chips">${s.stack.map((t) => `<li>${t}</li>`).join('')}</ul>
-          <p class="fine">${curUi.modalFine}</p>
-        </section>
-      </div>`;
-    glossify(body, activeLang);
-    mountApp($('#sys-app', body), s, curUi);
-    dlg.showModal();
-    modalHooks.onModalOpen?.();
-  }
-}
+  // 4. Case Studies
+  const casesHost = $('#cases-list');
+  casesHost.replaceChildren();
+  cases.forEach((k, idx) => {
+    const card = el('article', 'case');
+    card.innerHTML = `
+      <p class="case-tag">${k.tag}</p>
+      <h3>${k.title}</h3>
+      <p class="case-metric"><b>${k.metric}</b><span>${k.metricNote}</span></p>
+      <ul>${(k.did || []).map((d) => `<li>${d}</li>`).join('')}</ul>
+      <p class="case-result">${k.result}</p>`;
+    card.append(makeAdminBar(() => adminCallbacks.editCase?.(idx), () => adminCallbacks.deleteCase?.(idx)));
+    card.addEventListener('dblclick', () => isAdmin && adminCallbacks.editCase?.(idx));
+    casesHost.append(card);
+  });
 
-/* ---------- Tautan kontak ---------- */
-export function renderContact(cfg, openSettings, lang = activeLang) {
-  const { ui } = getContent(lang);
-  const host = $('#contact-links');
-  host.replaceChildren();
+  // 5. Timeline & Certs
+  const tlHost = $('#timeline');
+  tlHost.replaceChildren();
+  timeline.forEach((t, idx) => {
+    const li = el('li', 'tl-item');
+    li.innerHTML = `<span class="tl-when">${t.when}</span><div><h3>${t.title}</h3><p>${t.text}</p></div>`;
+    li.append(makeAdminBar(() => adminCallbacks.editTimeline?.(idx), () => adminCallbacks.deleteTimeline?.(idx)));
+    li.addEventListener('dblclick', () => isAdmin && adminCallbacks.editTimeline?.(idx));
+    tlHost.append(li);
+  });
+
+  const certHost = $('#certs');
+  certHost.replaceChildren();
+  certs.forEach((c, idx) => {
+    const li = el('li');
+    li.append(el('span', null, c));
+    li.addEventListener('dblclick', () => isAdmin && adminCallbacks.editCert?.(idx));
+    const del = el('button', 'chip-del', '×');
+    del.type = 'button';
+    del.addEventListener('click', (e) => {
+      e.stopPropagation();
+      adminCallbacks.deleteCert?.(idx);
+    });
+    li.append(del);
+    certHost.append(li);
+  });
+
+  // 6. Contacts
+  const contactHost = $('#contact-links');
+  contactHost.replaceChildren();
   let filled = 0;
   LINKS.forEach((l) => {
-    const raw = (cfg[l.key] || '').trim();
+    const raw = (profile[l.key] || '').trim();
     if (!raw) return;
     filled++;
     const a = document.createElement('a');
@@ -177,28 +277,50 @@ export function renderContact(cfg, openSettings, lang = activeLang) {
     const v = document.createElement('b');
     v.textContent = l.key === 'whatsapp' ? '+' + raw.replace(/\D/g, '') : l.text(raw);
     a.append(k, v);
-    host.append(a);
+    contactHost.append(a);
   });
   if (!filled) {
-    const p = document.createElement('p');
-    p.className = 'contact-empty';
-    p.append(ui.contactEmpty);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = ui.contactSetup;
-    btn.addEventListener('click', openSettings);
-    p.append(btn);
-    host.append(p);
+    contactHost.append(el('p', 'contact-empty', ui.contactEmpty));
+  }
+
+  // Glosarium (lewati saat mode Admin agar tidak mengganggu double-click edit)
+  if (!isAdmin && data.glossary) {
+    document.querySelectorAll('[data-panel]').forEach((p) => glossify(p, data.glossary));
   }
 }
 
-/* ---------- Glosarium: bungkus istilah teknis (sekali per bagian) ---------- */
+/* ---------- Modal Sistem + Preview / Live App ---------- */
+function openSystemModal(s) {
+  const dlg = $('#sys-modal');
+  const body = $('#sys-modal-body');
+  const ui = currentData.ui;
+  body.innerHTML = `
+    <p class="eyebrow"><span class="dot"></span> ${ui.modalEyebrow} · ${s.code}</p>
+    <h2 id="sys-modal-title">${s.title}</h2>
+    <p class="modal-purpose"><strong>${ui.modalPurposeLabel}</strong> ${s.purpose}</p>
+    <div id="sys-app"></div>
+    <div class="modal-cols">
+      <section>
+        <h3>${ui.modalFeaturesTitle}</h3>
+        <ul class="feat">${(s.features || []).map((f) => `<li>${f}</li>`).join('')}</ul>
+      </section>
+      <section>
+        <h3>${ui.modalStackTitle}</h3>
+        <ul class="chips">${(s.stack || []).map((t) => `<li>${t}</li>`).join('')}</ul>
+        <p class="fine">${ui.modalFine}</p>
+      </section>
+    </div>`;
+  if (currentData.glossary) glossify(body, currentData.glossary);
+  mountApp($('#sys-app', body), s, ui);
+  dlg.showModal();
+}
+
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-export function glossify(root, lang = activeLang) {
-  const { glossary } = getContent(lang);
+function glossify(root, glossary) {
   const terms = Object.keys(glossary).sort((x, y) => y.length - x.length);
+  if (!terms.length) return;
   const re = new RegExp('(^|[^A-Za-z0-9])(' + terms.map(escRe).join('|') + ')(?![A-Za-z0-9])', 'g');
-  const SKIP = 'script,style,button,a,.term,h1,h2,select,option,input,textarea,.brand,.card,.callout';
+  const SKIP = 'script,style,button,a,.term,h1,h2,select,option,input,textarea,.brand,.card,.callout,.item-admin-bar';
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement && !n.parentElement.closest(SKIP) && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
   });
@@ -234,23 +356,19 @@ export function glossify(root, lang = activeLang) {
   }
 }
 
-/* ---------- Jendela aplikasi mini: tab layar + isi interaktif ---------- */
 async function mountApp(host, s, ui) {
   const { DEMO } = await import('./demo-screens.js');
   const screens = DEMO[s.id] || [];
-  if (!screens.length) return;
   const ctx = { root: host };
   const caption = h('p', { class: 'app-caption' });
   const view = h('div', { class: 'app-view' });
   const tabs = h('div', { class: 'app-tabs', role: 'tablist' });
 
   const show = (i) => {
+    if (!screens[i]) return;
     [...tabs.children].forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
     caption.replaceChildren(h('b', { text: ui.featurePrefix }), screens[i].feature);
     view.replaceChildren(screens[i].render(ctx));
-    view.classList.remove('is-in');
-    void view.offsetWidth;
-    view.classList.add('is-in');
   };
   screens.forEach((sc, i) => tabs.append(h('button', { type: 'button', role: 'tab', class: 'app-tab', onclick: () => show(i), text: sc.title })));
 
@@ -261,21 +379,21 @@ async function mountApp(host, s, ui) {
     h('div', { class: 'app-bar' }, h('span', { class: 'app-dots' }, h('i'), h('i'), h('i')), h('b', { text: s.code }), h('span', { class: 'app-badge', text: ui.previewBadge }), fsBtn),
     h('div', { class: 'app-body' }, tabs, h('div', { class: 'app-main' }, caption, view)),
   );
-  host.append(appEl);
-  enableFullscreen(appEl, fsBtn);
-  show(0);
-  attachLive(appEl, s, fsBtn, ui);
+  if (screens.length) {
+    host.append(appEl);
+    enableFullscreen(appEl, fsBtn);
+    show(0);
+    attachLive(appEl, s, fsBtn, ui);
+  } else {
+    attachLive(host, s, fsBtn, ui);
+  }
 }
 
-/* Sistem asli (front + back):
-   1. Jika LIVE_SYSTEM_URLS[id] diisi (URL HTTPS publik, mis. Render/Koyeb), langsung pakai itu.
-   2. Jika dijalankan lokal (localhost / LAN), otomatis cek port 4101-4105.
-   3. Jika tidak terjangkau, tetap tampil preview interaktif sintetis. */
 const LIVE_PORTS = { prism: 4101, mps: 4102, bcprc: 4103, pckg: 4104, pone: 4105 };
 const isLocalEnv = () => /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 
 async function attachLive(appEl, s, fsBtn, ui) {
-  const configuredUrl = (LIVE_SYSTEM_URLS[s.id] || '').trim();
+  const configuredUrl = (s.liveUrl || currentLiveUrls[s.id] || '').trim();
   let url = configuredUrl;
   if (!url) {
     if (!isLocalEnv()) return;
@@ -293,6 +411,7 @@ async function attachLive(appEl, s, fsBtn, ui) {
   }
   const bar = appEl.querySelector('.app-bar');
   const mock = appEl.querySelector('.app-body');
+  if (!bar || !mock) return;
   const frame = h('div', { class: 'app-live' }, h('iframe', { src: url, title: s.title + ' (live)', loading: 'lazy' }));
   const badge = bar.querySelector('.app-badge');
   const sw = h('button', { type: 'button', class: 'app-mode' });
