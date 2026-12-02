@@ -348,6 +348,8 @@ body.is-scroll-3d .page-main {
   padding: 0 clamp(20px, 6vw, 88px);
 }
 body.is-scroll-3d .section {
+  position: relative;
+  z-index: 2;
   max-width: none;
   min-height: 96svh;
   display: flex;
@@ -357,8 +359,8 @@ body.is-scroll-3d .section {
   padding: 96px 0;
 }
 /* Sisi teks bergantian berlawanan arah dengan posisi 3D */
-body.is-scroll-3d #top { display: flex; flex-direction: column; justify-content: center; }
-body.is-scroll-3d #top .hero-copy { width: min(35rem, 100%); margin-right: auto; }
+body.is-scroll-3d #top { z-index: auto; display: flex; flex-direction: column; justify-content: center; }
+body.is-scroll-3d #top .hero-copy { position: relative; z-index: 2; width: min(35rem, 100%); margin-right: auto; }
 
 body.is-scroll-3d #impact > *,
 body.is-scroll-3d #journey > * { width: min(40rem, 100%); margin-left: auto; }
@@ -381,7 +383,7 @@ body.is-scroll-3d .stage-3d {
   border: 0;
   border-radius: 0;
   background: transparent;
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
 }
 body.is-scroll-3d .stage-3d canvas { pointer-events: none; }

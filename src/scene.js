@@ -44,8 +44,8 @@ const SCROLL_STAGES = [
   { x: -1.0, y: -0.04, s: 0.88, z: 6.0, open: 1, lift: 1, explode: 0, shell: 0.22, glow: 0.86, rx: -0.38, ry: -0.48 },
   /* 2: #craft (teks kiri -> 3D kanan, exploded penuh) */
   { x: 1.0, y: 0.0, s: 0.58, z: 6.0, open: 1, lift: 1, explode: 1, shell: 0.16, glow: 0.95, rx: -0.12, ry: 0.48 },
-  /* 3: #systems (teks penuh tengah -> 3D menepi kecil di kanan atas) */
-  { x: 1.5, y: 0.95, s: 0.34, z: 8.0, open: 1, lift: 1, explode: 0.6, shell: 0.12, glow: 0.72, rx: -0.08, ry: 0.35 },
+  /* 3: #systems (teks penuh tengah -> 3D menepi kecil di pojok kanan atas) */
+  { x: 1.65, y: 1.35, s: 0.28, z: 8.6, open: 1, lift: 1, explode: 0.55, shell: 0.14, glow: 0.72, rx: -0.08, ry: 0.35 },
   /* 4: #cases (teks kiri -> 3D kanan) */
   { x: 1.0, y: 0.0, s: 0.72, z: 6.4, open: 0.7, lift: 0.6, explode: 0.18, shell: 0.55, glow: 0.84, rx: -0.1, ry: 0.4 },
   /* 5: #journey (teks kanan -> 3D kiri) */
