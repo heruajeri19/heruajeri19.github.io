@@ -5,6 +5,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import gsap from 'gsap';
 import { kraftTexture, printTexture, epsTexture, energyLabelTexture, spriteTexture } from '../textures.js';
 
@@ -672,6 +673,77 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   scene.add(contactGroup);
   register('contact', contactGroup, 0.9);
 
+  /* =====================================================================
+     TAHAP 3: LOAD MODEL 3D STUDIO (.GLB SCULTA) DENGAN GLTFLOADER
+     Menggantikan placeholder primitif secara mulus begitu .glb selesai dimuat!
+     ===================================================================== */
+  const gltfLoader = new GLTFLoader();
+  let glbPlantRoot = null;
+  function loadHeroGLB(url, { parent, replace = [], pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, hotspotId = null, onLoaded = null }) {
+    gltfLoader.load(
+      url,
+      (gltf) => {
+        const root = gltf.scene;
+        root.position.set(...pos);
+        root.rotation.set(...rot);
+        root.scale.setScalar(scale);
+        root.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (hotspotId) obj.userData.hotspotId = hotspotId;
+          }
+        });
+        replace.forEach((m) => parent.remove(m));
+        parent.add(root);
+        onLoaded?.(root);
+      },
+      undefined,
+      () => {}, // Fallback primitif tetap tampil jika offline
+    );
+  }
+
+  // 1. Lampu Arsitek Sage & Brass
+  loadHeroGLB('models/desk-lamp.glb', {
+    parent: lampGroup,
+    replace: [lampBase, lampPole, lampShade, bulb],
+    pos: [0, 0, 0],
+    rot: [0, 0.35, 0],
+  });
+
+  // 2. Tanaman Pot Terakota + Saucer + Daun Berlapis
+  loadHeroGLB('models/potted-plant.glb', {
+    parent: plantGroup,
+    replace: [pot, leavesGroup],
+    pos: [0, 0, 0],
+    onLoaded: (root) => { glbPlantRoot = root; },
+  });
+
+  // 3. CNC Aluminum Optical Disc Drive + Peeking Disc (bagian hotspot Systems)
+  loadHeroGLB('models/disc-drive.glb', {
+    parent: sysGroup,
+    replace: [driveBody, driveSlot, driveLed],
+    pos: [0.46, 0, 0.06],
+    hotspotId: 'systems',
+  });
+
+  // 4. Mechanical Keyboard 75% (Individual Beveled Keycaps + Brass Knob)
+  loadHeroGLB('models/mech-keyboard.glb', {
+    parent: sysGroup,
+    replace: [kb, keyAccent],
+    pos: [-0.06, 0, 0.36],
+    hotspotId: 'systems',
+  });
+
+  // 5. Artisan Ceramic Coffee Mug + Cork Coaster (bagian hotspot Contact)
+  loadHeroGLB('models/coffee-mug.glb', {
+    parent: contactGroup,
+    replace: [mug, coffee, handle],
+    pos: [0.15, 0, 0.04],
+    rot: [0, -0.5, 0],
+    hotspotId: 'contact',
+  });
+
   // Uap kopi halus & debu emas di sinar jendela
   const steamTex = spriteTexture();
   const steamSprites = [];
@@ -819,6 +891,7 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
       tr.crown.rotation.z = Math.sin(t * 0.9 + tr.phase) * 0.035;
     }
     leavesGroup.rotation.z = Math.sin(t * 1.1) * 0.04;
+    if (glbPlantRoot) glbPlantRoot.rotation.z = Math.sin(t * 1.1) * 0.025;
     curtainL.rotation.y = Math.sin(t * 0.85) * 0.045;
     curtainR.rotation.y = -Math.sin(t * 0.85 + 1.1) * 0.045;
 
