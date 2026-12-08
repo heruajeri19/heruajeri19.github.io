@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Heru Ajeri Ramadhani · Cozy 3D Desk</title>
+    <meta name="description" content="Ruang kerja 3D interaktif Cozy Bright & Lo-Fi milik Heru Ajeri Ramadhani, Packaging R&D Engineer." />
+    <meta name="theme-color" content="#f4eee4" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231c1917%27/%3E%3Crect x=%277%27 y=%2711%27 width=%2718%27 height=%2714%27 rx=%272%27 fill=%27%23c89b66%27/%3E%3Cpath d=%27M7 11l4-4h10l4 4z%27 fill=%27%23a47642%27/%3E%3Crect x=%2714%27 y=%2716%27 width=%274%27 height=%275%27 rx=%271%27 fill=%27%232f5d50%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/desk/desk.css" />
+    <link rel="stylesheet" href="/src/demo.css" />
+  </head>
+  <body data-mood="bright">
+    <!-- Loading awal yang halus -->
+    <div class="desk-loader" id="desk-loader">
+      <div class="desk-loader-inner">
+        <span class="loader-dot"></span>
+        <p class="loader-title">Menyiapkan Ruang Kerja 3D...</p>
+        <div class="loader-bar"><i id="loader-fill"></i></div>
+      </div>
+    </div>
+
+    <!-- Kanvas 3D Fullscreen -->
+    <canvas id="desk-gl" aria-label="Meja kerja 3D interaktif Cozy Bright & Lo-Fi"></canvas>
+
+    <!-- Tooltip hover objek 3D -->
+    <div class="hover-tip" id="hover-tip" hidden></div>
+
+    <!-- Header Atas -->
+    <header class="desk-top">
+      <button type="button" class="desk-brand" id="desk-home-btn">
+        <span class="brand-mark"></span>
+        <span id="desk-name">Heru Ajeri Ramadhani</span>
+      </button>
+      <div class="desk-actions">
+        <button type="button" class="desk-chip" id="music-btn" aria-pressed="false" title="Lo-Fi Ambient Music">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="music-label">Lo-Fi</span>
+        </button>
+        <button type="button" class="desk-chip" id="mood-btn" title="Ganti suasana Bright / Lo-Fi Sunset">☀ Bright</button>
+        <button type="button" class="desk-chip desk-chip--mono" id="lang-btn">EN</button>
+        <a class="desk-chip desk-chip--accent" href="./" title="Kembali ke versi Lite / Editorial">Lite</a>
+      </div>
+    </header>
+
+    <!-- Petunjuk halus saat di tampilan Home -->
+    <div class="desk-welcome" id="desk-welcome">
+      <p class="welcome-eyebrow">COZY 3D DESK · PACKAGING R&amp;D</p>
+      <h1 id="welcome-title">Klik objek di meja untuk <em>menjelajah.</em></h1>
+    </div>
+
+    <!-- Drawer Konten (muncul halus di sisi kanan/bawah saat objek diklik) -->
+    <aside class="desk-panel" id="desk-panel" hidden aria-live="polite">
+      <header class="panel-head">
+        <div>
+          <p class="panel-eyebrow" id="panel-eyebrow"></p>
+          <h2 id="panel-title"></h2>
+        </div>
+        <button type="button" class="panel-close" id="panel-close" aria-label="Kembali ke meja">✕</button>
+      </header>
+      <div class="panel-body" id="panel-body"></div>
+    </aside>
+
+    <!-- Navigasi Cepat Bawah (Desktop: tombol [1]-[5] · HP: floating tab bar) -->
+    <nav class="desk-legend" aria-label="Navigasi cepat meja 3D">
+      <button type="button" class="leg-btn" data-go="about"><kbd>1</kbd><span data-leg="about">Tentang</span></button>
+      <button type="button" class="leg-btn" data-go="systems"><kbd>2</kbd><span data-leg="systems">7 Sistem</span></button>
+      <button type="button" class="leg-btn" data-go="packaging"><kbd>3</kbd><span data-leg="packaging">Kemasan</span></button>
+      <button type="button" class="leg-btn" data-go="journey"><kbd>4</kbd><span data-leg="journey">CV &amp; Karir</span></button>
+      <button type="button" class="leg-btn leg-btn--cta" data-go="contact"><kbd>5</kbd><span data-leg="contact">Kontak</span></button>
+    </nav>
+
+    <!-- Modal Live System (PRISM, MPS, BCPRC, PCKG, P-ONE) -->
+    <dialog id="sys-modal" class="sys-modal" aria-labelledby="sys-modal-title">
+      <button type="button" class="sys-modal-close" id="sys-modal-close" aria-label="Tutup">✕</button>
+      <div id="sys-modal-body"></div>
+    </dialog>
+
+    <script type="module" src="/src/desk/desk-main.js"></script>
+  </body>
+</html>
