@@ -37,6 +37,21 @@ body[data-mood="sunset"] {
   --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65);
 }
 
+body[data-mood="night"] {
+  --bg: #0f1629;
+  --ink: #eef2ff;
+  --muted: #a5b4d4;
+  --accent: #60a5fa;
+  --kraft: #f6c46d;
+  --on-accent: #0b1021;
+  --card: rgba(18, 25, 46, 0.88);
+  --card-solid: #151e36;
+  --line: rgba(226, 232, 240, 0.14);
+  --line-strong: rgba(226, 232, 240, 0.25);
+  --chip-bg: rgba(226, 232, 240, 0.09);
+  --shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.78);
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 button, a { font: inherit; color: inherit; cursor: pointer; }

@@ -484,11 +484,20 @@ addEventListener('keydown', (e) => {
   }
 });
 
+const MOOD_LIST = [
+  { id: 'bright', label: '☀ Bright' },
+  { id: 'sunset', label: '🌇 Sunset' },
+  { id: 'night', label: '🌙 Night' },
+];
+let moodIdx = 0;
+
 $('#mood-btn').addEventListener('click', () => {
   audio.playClick();
-  mood = mood === 'bright' ? 'sunset' : 'bright';
+  moodIdx = (moodIdx + 1) % MOOD_LIST.length;
+  const cur = MOOD_LIST[moodIdx];
+  mood = cur.id;
   document.body.dataset.mood = mood;
-  $('#mood-btn').textContent = mood === 'bright' ? '☀ Bright' : '☾ Sunset';
+  $('#mood-btn').textContent = cur.label;
   deskScene.setMood(mood);
 });
 

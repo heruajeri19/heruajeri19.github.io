@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -24,34 +25,70 @@ const CAMERA_VIEWS = {
 
 const MOODS = {
   bright: {
-    skyTop: '#7cc2f2',
-    skyMid: '#c9e8fb',
-    skyBot: '#fff6e3',
-    fog: 0xdbeee8,
-    hemiSky: 0xfffaf0,
-    hemiGround: 0xc2b294,
-    hemiInt: 1.35,
-    sunColor: 0xfff4d6,
-    sunInt: 2.8,
-    lampInt: 0.35,
-    beamColor: 0xfff6d6,
-    beamOp: 0.08,
-    exposure: 1.05,
+    skyTop: '#4e97d6',
+    skyMid: '#94c9ec',
+    skyBot: '#f5e8ce',
+    fog: 0xc8e0d8,
+    hemiSky: 0xfff6e6,
+    hemiGround: 0x8f7b62,
+    hemiInt: 0.68,
+    sunColor: 0xffecc4,
+    sunInt: 1.38,
+    fillInt: 0.28,
+    envInt: 0.34,
+    lampInt: 0.25,
+    beamColor: 0xfff1c9,
+    beamOp: 0.04,
+    exposure: 0.92,
+    bloomStr: 0.0,
+    bloomThresh: 1.45,
+    nightOp: 0.0,
+    cloudCol: 0xf4efe6,
+    cloudEmissive: 0.05,
   },
   sunset: {
-    skyTop: '#3e335c',
-    skyMid: '#d97a6c',
-    skyBot: '#ffd18c',
-    fog: 0xd99b7c,
-    hemiSky: 0xffcfa3,
-    hemiGround: 0x5c4033,
-    hemiInt: 0.95,
-    sunColor: 0xff944d,
-    sunInt: 2.4,
-    lampInt: 4.0,
-    beamColor: 0xffb870,
-    beamOp: 0.13,
-    exposure: 0.98,
+    skyTop: '#2c2347',
+    skyMid: '#c46359',
+    skyBot: '#f2b872',
+    fog: 0xb5755e,
+    hemiSky: 0xffb885,
+    hemiGround: 0x452d24,
+    hemiInt: 0.52,
+    sunColor: 0xff853d,
+    sunInt: 1.15,
+    fillInt: 0.2,
+    envInt: 0.28,
+    lampInt: 2.4,
+    beamColor: 0xffa65c,
+    beamOp: 0.06,
+    exposure: 0.90,
+    bloomStr: 0.14,
+    bloomThresh: 1.25,
+    nightOp: 0.15,
+    cloudCol: 0xf0b294,
+    cloudEmissive: 0.06,
+  },
+  night: {
+    skyTop: '#090e21',
+    skyMid: '#142042',
+    skyBot: '#25365c',
+    fog: 0x131d36,
+    hemiSky: 0x627eb5,
+    hemiGround: 0x16141d,
+    hemiInt: 0.34,
+    sunColor: 0x8fb0eb,
+    sunInt: 0.42,
+    fillInt: 0.08,
+    envInt: 0.16,
+    lampInt: 4.8,
+    beamColor: 0x8aaae8,
+    beamOp: 0.025,
+    exposure: 0.94,
+    bloomStr: 0.24,
+    bloomThresh: 1.12,
+    nightOp: 1.0,
+    cloudCol: 0x2c3b5e,
+    cloudEmissive: 0.0,
   },
 };
 
@@ -255,18 +292,18 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   // PMREM RoomEnvironment agar logam, kaca, keramik & kayu memantulkan cahaya studio alami!
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = MOODS.bright.envInt;
 
   const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 80);
   camera.position.set(...CAMERA_VIEWS.home.pos);
   const lookTarget = new THREE.Vector3(...CAMERA_VIEWS.home.target);
   camera.lookAt(lookTarget);
 
-  /* ---------- Tahap 4: Selective Cinematic Bloom Post-Processing ---------- */
+  /* ---------- Tahap 4: Selective Cinematic Bloom Post-Processing (HDR-only, anti overexposed!) ---------- */
   let useComposer = innerWidth > 680;
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.48, 0.90);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), MOODS.bright.bloomStr, 0.45, MOODS.bright.bloomThresh);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 
@@ -310,12 +347,12 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
-  const interiorFill = new THREE.DirectionalLight(0xfff5e4, 0.72);
+  const interiorFill = new THREE.DirectionalLight(0xfff0d6, MOODS.bright.fillInt);
   interiorFill.position.set(-2.5, 3.2, 4.0);
   scene.add(interiorFill);
 
-  const lampLight = new THREE.PointLight(0xffcb80, MOODS.bright.lampInt, 4.5, 2);
-  lampLight.position.set(-1.35, 1.48, -0.2);
+  const lampLight = new THREE.PointLight(0xffbe6b, MOODS.bright.lampInt, 5.2, 1.8);
+  lampLight.position.set(-1.35, 1.46, -0.2);
   scene.add(lampLight);
 
   /* =====================================================================
@@ -401,39 +438,43 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     }
   }
 
-  // 4. KINCIR ANGIN 3D DI ATAS BUKIT HIJAU (Bilah Berputar Halus!)
+  // 4. KINCIR ANGIN 3D DI ATAS BUKIT HIJAU (Proporsi Ramping + Jendela Hangat saat Malam)
   const windmill = new THREE.Group();
   windmill.position.set(2.85, 1.75, -13.5);
   windmill.rotation.y = -0.25;
-  const towerMat = new THREE.MeshStandardMaterial({ color: 0xf9f5ec, roughness: 0.65 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xc26546, roughness: 0.72 });
-  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.55 });
-  const woodTrim = new THREE.MeshStandardMaterial({ color: 0x8b5e3c, roughness: 0.8 });
+  const towerMat = new THREE.MeshStandardMaterial({ color: 0xe6ddd0, roughness: 0.78 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa64e36, roughness: 0.72 });
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2d7c5, roughness: 0.65 });
+  const woodTrim = new THREE.MeshStandardMaterial({ color: 0x6b472d, roughness: 0.82 });
+  const wmWinMat = new THREE.MeshStandardMaterial({ color: 0xffd78a, emissive: 0xffb347, emissiveIntensity: 0.0, roughness: 0.3 });
 
-  const wmTower = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 2.7, 16), towerMat);
-  wmTower.position.y = 1.35;
-  const wmCap = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.68, 16), roofMat);
-  wmCap.position.y = 2.98;
-  const wmDoor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.45, 0.08), woodTrim);
-  wmDoor.position.set(0, 0.24, 0.52);
+  const wmTower = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.52, 2.75, 20), towerMat);
+  wmTower.position.y = 1.375;
+  const wmCap = new THREE.Mesh(new THREE.ConeGeometry(0.39, 0.72, 20), roofMat);
+  wmCap.position.y = 3.05;
+  const wmDoor = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.44, 0.08, 3, 0.02), woodTrim);
+  wmDoor.position.set(0, 0.24, 0.49);
+  const wmWin = new THREE.Mesh(new THREE.CircleGeometry(0.11, 14), wmWinMat);
+  wmWin.position.set(0, 1.42, 0.41);
 
-  // Rotor + 4 bilah kincir angin kayu-kain klasik
+  // Rotor + 4 bilah kincir angin ramping klasik
   const rotor = new THREE.Group();
-  rotor.position.set(0, 2.48, 0.38);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 14), woodTrim);
+  rotor.position.set(0, 2.48, 0.35);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.22, 16), woodTrim);
   hub.rotation.x = Math.PI / 2;
   rotor.add(hub);
   for (let i = 0; i < 4; i++) {
     const arm = new THREE.Group();
     arm.rotation.z = (i * Math.PI) / 2;
-    const spar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.65, 0.045), woodTrim);
-    spar.position.y = 0.82;
-    const sail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.3, 0.02), bladeMat);
-    sail.position.set(0.18, 0.96, 0.01);
+    const spar = new THREE.Mesh(new RoundedBoxGeometry(0.045, 1.62, 0.036, 2, 0.008), woodTrim);
+    spar.position.y = 0.81;
+    const sail = new THREE.Mesh(new RoundedBoxGeometry(0.24, 1.24, 0.014, 2, 0.005), bladeMat);
+    sail.position.set(0.13, 0.96, 0.01);
+    sail.rotation.y = 0.14;
     arm.add(spar, sail);
     rotor.add(arm);
   }
-  windmill.add(wmTower, wmCap, wmDoor, rotor);
+  windmill.add(wmTower, wmCap, wmDoor, wmWin, rotor);
   outside.add(windmill);
 
   // Kincir angin kedua lebih jauh di bukit kiri untuk kedalaman lanskap
@@ -441,12 +482,12 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   windmill2.position.set(-4.6, 2.85, -21.0);
   windmill2.scale.setScalar(0.82);
   windmill2.rotation.y = 0.22;
-  const rotor2 = windmill2.children[3];
+  const rotor2 = windmill2.children[4];
   outside.add(windmill2);
 
-  // 5. Awan lembut bergerak pelan di langit
+  // 5. Awan lembut + Langit Malam (Bulan, Bintang Berkelip & Kunang-kunang di Taman!)
   const clouds = [];
-  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, emissive: 0xfff9f0, emissiveIntensity: 0.25 });
+  const cloudMat = new THREE.MeshStandardMaterial({ color: MOODS.bright.cloudCol, roughness: 0.95, emissive: 0xfff5e4, emissiveIntensity: MOODS.bright.cloudEmissive });
   for (let i = 0; i < 7; i++) {
     const cl = new THREE.Group();
     for (const [cx, cy, cz, r] of [[0, 0, 0, 0.95], [-0.85, -0.15, 0.1, 0.68], [0.85, -0.1, -0.1, 0.72], [0.2, 0.35, 0, 0.62]]) {
@@ -460,16 +501,53 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     clouds.push(cl);
   }
 
+  // Bulan & Bintang & Kunang-kunang (muncul mulus saat mode Night!)
+  const moonMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent: true, opacity: 0, fog: false });
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 24), moonMat);
+  moon.position.set(-3.2, 7.6, -32);
+  outside.add(moon);
+
+  const starCount = 140;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 44;
+    starPos[i * 3 + 1] = 3.2 + Math.random() * 14;
+    starPos[i * 3 + 2] = -26 - Math.random() * 14;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xfff4d6, size: 0.14, transparent: true, opacity: 0, fog: false, depthWrite: false });
+  const stars = new THREE.Points(starGeo, starMat);
+  outside.add(stars);
+
+  const fireflyCount = 26;
+  const ffPos = new Float32Array(fireflyCount * 3);
+  const ffBase = [];
+  for (let i = 0; i < fireflyCount; i++) {
+    const x = (Math.random() - 0.5) * 9;
+    const y = 0.5 + Math.random() * 1.9;
+    const z = -3.4 - Math.random() * 5.5;
+    ffPos[i * 3] = x;
+    ffPos[i * 3 + 1] = y;
+    ffPos[i * 3 + 2] = z;
+    ffBase.push({ x, y, z, ph: Math.random() * Math.PI * 2 });
+  }
+  const ffGeo = new THREE.BufferGeometry();
+  ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+  const fireflyMat = new THREE.PointsMaterial({ color: 0xffe07d, size: 0.09, transparent: true, opacity: 0, depthWrite: false });
+  const fireflies = new THREE.Points(ffGeo, fireflyMat);
+  outside.add(fireflies);
+
   /* =====================================================================
-     INTERIOR RUANG KERJA: DINDING JENDELA PANORAMIK + TIRAI + MEJA OAK
+     INTERIOR RUANG KERJA: DINDING HANGAT + KUSEN KAYU BULAT + TIRAI BERLIPAT + MEJA ROUNDED
      ===================================================================== */
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf5efe5, roughness: 0.9 });
-  const oakTex = woodTexture('#d8b68c', '#b99062');
-  const deskMatWood = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.58 });
-  const sillMat = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 0.62 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xd9cebc, roughness: 0.92 });
+  const oakTex = woodTexture('#b68b5e', '#8f663e');
+  const deskMatWood = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.52 });
+  const sillMat = new THREE.MeshStandardMaterial({ color: 0x8f6743, roughness: 0.58 });
 
   // Lantai kayu dalam ruangan
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshStandardMaterial({ map: woodTexture('#c9a67c', '#aa8458'), roughness: 0.75 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshStandardMaterial({ map: woodTexture('#a37b54', '#7e5a39'), roughness: 0.78 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, 2.2);
   floor.receiveShadow = true;
@@ -487,45 +565,56 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   wallRight.position.set(3.6, 2.1, wallZ);
   scene.add(wallBottom, wallTop, wallLeft, wallRight);
 
-  // Kusen & sill jendela putih-krem bersih + mullion tipis
-  const sill = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.34), sillMat);
-  sill.position.set(0, 1.06, wallZ + 0.04);
-  const topTrim = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.3), sillMat);
+  // Kusen & sill kayu hangat bertepi bulat (tidak kotak kaku!)
+  const sill = new THREE.Mesh(new RoundedBoxGeometry(4.42, 0.085, 0.36, 4, 0.022), sillMat);
+  sill.position.set(0, 1.06, wallZ + 0.05);
+  const topTrim = new THREE.Mesh(new RoundedBoxGeometry(4.42, 0.085, 0.32, 4, 0.022), sillMat);
   topTrim.position.set(0, 3.16, wallZ + 0.02);
-  const mullionL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 0.14), sillMat);
+  const mullionL = new THREE.Mesh(new RoundedBoxGeometry(0.055, 2.1, 0.14, 3, 0.015), sillMat);
   mullionL.position.set(-0.75, 2.1, wallZ);
-  const mullionR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 0.14), sillMat);
+  const mullionR = new THREE.Mesh(new RoundedBoxGeometry(0.055, 2.1, 0.14, 3, 0.015), sillMat);
   mullionR.position.set(0.75, 2.1, wallZ);
   scene.add(sill, topTrim, mullionL, mullionR);
 
-  // Tirai linen tipis krem di kiri & kanan jendela (bergerak pelan)
-  const curtainMat = new THREE.MeshStandardMaterial({ color: 0xfbf7ef, roughness: 0.95, transparent: true, opacity: 0.86, side: THREE.DoubleSide });
-  const curtainL = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 2.25, 6, 12), curtainMat);
+  // Tirai linen berlipat (pleated fabric geometry, bukan papan rata!)
+  const makePleatedCurtain = () => {
+    const geo = new THREE.PlaneGeometry(0.78, 2.28, 18, 12);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      p.setZ(i, Math.sin(x * 22) * 0.036 + Math.cos(y * 1.4) * 0.012);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+  const curtainMat = new THREE.MeshStandardMaterial({ color: 0xc9beaa, roughness: 0.94, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+  const curtainL = new THREE.Mesh(makePleatedCurtain(), curtainMat);
   curtainL.position.set(-1.82, 2.12, wallZ + 0.18);
-  const curtainR = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 2.25, 6, 12), curtainMat);
+  const curtainR = new THREE.Mesh(makePleatedCurtain(), curtainMat);
   curtainR.position.set(1.82, 2.12, wallZ + 0.18);
   scene.add(curtainL, curtainR);
 
-  // Berkas sinar matahari hangat masuk ke meja
+  // Berkas sinar matahari / bulan halus masuk ke meja
   const beamMat = new THREE.MeshBasicMaterial({ color: MOODS.bright.beamColor, transparent: true, opacity: MOODS.bright.beamOp, depthWrite: false, side: THREE.DoubleSide });
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.4), beamMat);
   beam.position.set(0.2, 1.65, -0.2);
   beam.rotation.set(0.55, 0.18, 0.12);
   scene.add(beam);
 
-  // Meja Oak menghadap jendela
-  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.075, 1.32), deskMatWood);
+  // Meja Oak bertepi bulat halus (RoundedBoxGeometry)
+  const deskTop = new THREE.Mesh(new RoundedBoxGeometry(3.45, 0.075, 1.32, 5, 0.022), deskMatWood);
   deskTop.position.set(0, 0.86, -0.08);
   deskTop.castShadow = true;
   deskTop.receiveShadow = true;
   scene.add(deskTop);
   for (const [lx, lz] of [[-1.55, -0.58], [1.55, -0.58], [-1.55, 0.44], [1.55, 0.44]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.84, 16), deskMatWood);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.026, 0.84, 18), deskMatWood);
     leg.position.set(lx, 0.42, lz);
     leg.castShadow = true;
     scene.add(leg);
   }
-  const matMesh = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.008, 0.66), new THREE.MeshStandardMaterial({ color: 0xede6d8, roughness: 0.95 }));
+  const matMesh = new THREE.Mesh(new RoundedBoxGeometry(1.85, 0.008, 0.66, 3, 0.004), new THREE.MeshStandardMaterial({ color: 0xd8d0c0, roughness: 0.94 }));
   matMesh.position.set(-0.08, 0.902, 0.08);
   matMesh.receiveShadow = true;
   scene.add(matMesh);
@@ -579,12 +668,12 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     interactables.push({ id, group, baseY });
   };
 
-  // [1] ABOUT: Papan Corkboard Stand di kiri meja (miring menghadap pengguna)
+  // [1] ABOUT: Papan Corkboard Stand bertepi bulat di kiri meja
   const aboutGroup = new THREE.Group();
   aboutGroup.position.set(-1.42, 1.38, -0.62);
   aboutGroup.rotation.y = 0.45;
-  const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.58, 0.04), deskMatWood);
-  const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.52), new THREE.MeshStandardMaterial({ map: corkboardTexture(config), roughness: 0.88 }));
+  const boardFrame = new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.58, 0.04, 4, 0.015), sillMat);
+  const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.50), new THREE.MeshStandardMaterial({ map: corkboardTexture(config), roughness: 0.88 }));
   boardFace.position.z = 0.022;
   aboutGroup.add(boardFrame, boardFace);
   scene.add(aboutGroup);
@@ -643,11 +732,11 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   scene.add(pkgGroup);
   register('packaging', pkgGroup, 0.9);
 
-  // [4] JOURNEY & CV: Sketchbook / Binder Terbuka + Pena
+  // [4] JOURNEY & CV: Sketchbook / Binder Terbuka bertepi halus + Pena
   const journeyGroup = new THREE.Group();
   journeyGroup.position.set(-1.02, 0.905, 0.22);
   journeyGroup.rotation.y = 0.22;
-  const cover = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.02, 0.36), new THREE.MeshStandardMaterial({ color: 0x945d1c, roughness: 0.8 }));
+  const cover = new THREE.Mesh(new RoundedBoxGeometry(0.54, 0.02, 0.36, 3, 0.007), new THREE.MeshStandardMaterial({ color: 0x82511a, roughness: 0.78 }));
   cover.position.y = 0.01;
   const paperSide = new THREE.MeshStandardMaterial({ color: 0xf4efe4 });
   const pages = new THREE.Mesh(new THREE.BoxGeometry(0.51, 0.024, 0.33), [paperSide, paperSide, new THREE.MeshStandardMaterial({ map: sketchbookTexture(), roughness: 0.78 }), paperSide, paperSide, paperSide]);
@@ -925,15 +1014,22 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     gsap.to(hemi, { intensity: m.hemiInt, duration: 0.9 });
     sun.color.setHex(m.sunColor);
     gsap.to(sun, { intensity: m.sunInt, duration: 0.9 });
+    gsap.to(interiorFill, { intensity: m.fillInt, duration: 0.9 });
+    gsap.to(scene, { environmentIntensity: m.envInt, duration: 0.9 });
     gsap.to(lampLight, { intensity: m.lampInt, duration: 0.9 });
     beamMat.color.setHex(m.beamColor);
     gsap.to(beamMat, { opacity: m.beamOp, duration: 0.9 });
-    bulbMat.emissiveIntensity = name === 'sunset' ? 2.6 : 0.75;
+    bulbMat.emissiveIntensity = name === 'night' ? 3.2 : name === 'sunset' ? 2.1 : 0.6;
+    wmWinMat.emissiveIntensity = name === 'night' ? 2.4 : name === 'sunset' ? 0.9 : 0.0;
+    cloudMat.color.setHex(m.cloudCol);
+    cloudMat.emissiveIntensity = m.cloudEmissive;
+    gsap.to(moonMat, { opacity: m.nightOp, duration: 0.9 });
+    gsap.to(starMat, { opacity: m.nightOp * 0.92, duration: 0.9 });
+    gsap.to(fireflyMat, { opacity: m.nightOp * 0.85, duration: 0.9 });
     renderer.toneMappingExposure = m.exposure;
     gsap.to(bloomPass, {
-      strength: name === 'sunset' ? 0.42 : 0.22,
-      radius: name === 'sunset' ? 0.62 : 0.48,
-      threshold: name === 'sunset' ? 0.78 : 0.90,
+      strength: m.bloomStr,
+      threshold: m.bloomThresh,
       duration: 0.9,
     });
   }
@@ -1007,6 +1103,14 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     }
 
     dust.rotation.y = t * 0.02;
+    if (fireflyMat.opacity > 0.01) {
+      const fp = ffGeo.attributes.position;
+      for (let i = 0; i < fireflyCount; i++) {
+        const b = ffBase[i];
+        fp.setXYZ(i, b.x + Math.sin(t * 0.7 + b.ph) * 0.35, b.y + Math.cos(t * 1.1 + b.ph) * 0.22, b.z);
+      }
+      fp.needsUpdate = true;
+    }
     if (t - lastMonitorDraw > 0.14) {
       lastMonitorDraw = t;
       monitorScreen.draw(t);
