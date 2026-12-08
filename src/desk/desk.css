@@ -56,7 +56,7 @@ body[data-mood="night"] {
 html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 button, a { font: inherit; color: inherit; cursor: pointer; }
 
-#desk-gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+#desk-gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
 
 /* ---------- Photorealistic 2.5D Studio Stage (Opsi A) ---------- */
 .studio-viewport {
@@ -637,10 +637,48 @@ body[data-mood="night"] .studio-monitor-screen {
   .finder-preview { padding: 0; }
 }
 @media (max-width: 720px) {
-  .desk-brand span:last-child { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .desk-welcome { bottom: 76px; }
-  .desk-panel { top: auto; left: 10px; right: 10px; bottom: 72px; width: auto; max-height: 76svh; }
+  .desk-top {
+    padding: max(10px, env(safe-area-inset-top)) 10px 8px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .desk-brand {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 6px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .desk-brand span:last-child { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desk-actions { gap: 4px; flex-shrink: 0; }
+  .desk-chip {
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .desk-welcome { left: 12px; right: 12px; bottom: 72px; }
+  .desk-welcome h1 { font-size: 1.55rem; }
+  .desk-panel { top: auto; left: 10px; right: 10px; bottom: 68px; width: auto; max-height: 75svh; }
   .showcase-grid, .d-grid-2 { grid-template-columns: 1fr; }
+  .desk-legend {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: none;
+    max-width: none;
+    justify-content: flex-start;
+    padding: 4px;
+    gap: 3px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .desk-legend::-webkit-scrollbar { display: none; }
   .leg-btn kbd { display: none; }
-  .leg-btn { padding: 6px 10px; font-size: 12px; }
+  .leg-btn { min-height: 36px; padding: 6px 11px; font-size: 11.5px; flex: none; }
+}
+@media (max-width: 440px) {
+  #music-label { display: none; }
+  .desk-brand span:last-child { max-width: 78px; }
+  .desk-chip { padding: 5px 8px; font-size: 10.5px; }
 }

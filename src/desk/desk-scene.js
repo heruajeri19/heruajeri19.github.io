@@ -294,7 +294,13 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = MOODS.bright.envInt;
 
-  const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 80);
+  const getAdaptiveFov = () => {
+    const aspect = innerWidth / Math.max(1, innerHeight);
+    if (aspect < 0.72) return 66;
+    if (aspect < 1.0) return 56;
+    return 44;
+  };
+  const camera = new THREE.PerspectiveCamera(getAdaptiveFov(), innerWidth / innerHeight, 0.1, 80);
   camera.position.set(...CAMERA_VIEWS.home.pos);
   const lookTarget = new THREE.Vector3(...CAMERA_VIEWS.home.target);
   camera.lookAt(lookTarget);
@@ -950,9 +956,10 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffe8b6, size: 0.042, map: steamTex, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(dust);
 
-  /* ---------- Interaksi Raycasting + Kamera Fly-To ---------- */
+  /* ---------- Interaksi Raycasting + Touch Pinch Zoom / Pan + Kamera Fly-To ---------- */
   const raycaster = new THREE.Raycaster();
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const userCam = { zoom: 0, panX: 0 };
   let hoveredId = null;
   let focusedId = 'home';
 
@@ -963,20 +970,74 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     return hits[0]?.object?.userData?.hotspotId || null;
   };
 
-  canvas.addEventListener('pointermove', (e) => {
-    pointer.tx = (e.clientX / innerWidth) * 2 - 1;
-    pointer.ty = -((e.clientY / innerHeight) * 2 - 1);
-    const hit = getHit(e.clientX, e.clientY);
-    if (hit !== hoveredId) {
-      hoveredId = hit;
-      canvas.style.cursor = hit ? 'pointer' : 'default';
-      onHover?.(hit, e.clientX, e.clientY, true);
-    } else if (hit) {
-      onHover?.(hit, e.clientX, e.clientY, false);
+  // Multi-touch pinch-to-zoom & 1-finger drag pan (HP) + mouse wheel zoom (Desktop)
+  const activeTouches = new Map();
+  let pinchStartDist = 0;
+  let pinchStartZoom = 0;
+  let dragStartX = 0;
+  let dragStartPan = 0;
+  let movedDistance = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    movedDistance = 0;
+    if (activeTouches.size === 1) {
+      dragStartX = e.clientX;
+      dragStartPan = userCam.panX;
+    } else if (activeTouches.size === 2) {
+      const pts = [...activeTouches.values()];
+      pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartZoom = userCam.zoom;
     }
   });
 
+  canvas.addEventListener('pointermove', (e) => {
+    if (activeTouches.has(e.pointerId)) {
+      const prev = activeTouches.get(e.pointerId);
+      movedDistance += Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
+      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activeTouches.size === 2 && pinchStartDist > 10) {
+        const pts = [...activeTouches.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const delta = (pinchStartDist - dist) * 0.012;
+        userCam.zoom = THREE.MathUtils.clamp(pinchStartZoom + delta, -0.9, 2.8);
+        return;
+      }
+      if (activeTouches.size === 1 && e.pointerType === 'touch' && movedDistance > 8) {
+        const dx = (e.clientX - dragStartX) / Math.max(240, innerWidth);
+        userCam.panX = THREE.MathUtils.clamp(dragStartPan - dx * 2.4, -1.35, 1.35);
+        return;
+      }
+    }
+
+    if (e.pointerType !== 'touch') {
+      pointer.tx = (e.clientX / innerWidth) * 2 - 1;
+      pointer.ty = -((e.clientY / innerHeight) * 2 - 1);
+      const hit = getHit(e.clientX, e.clientY);
+      if (hit !== hoveredId) {
+        hoveredId = hit;
+        canvas.style.cursor = hit ? 'pointer' : 'default';
+        onHover?.(hit, e.clientX, e.clientY, true);
+      } else if (hit) {
+        onHover?.(hit, e.clientX, e.clientY, false);
+      }
+    }
+  });
+
+  const endPointer = (e) => {
+    activeTouches.delete(e.pointerId);
+    if (activeTouches.size < 2) pinchStartDist = 0;
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', (e) => {
+    userCam.zoom = THREE.MathUtils.clamp(userCam.zoom + e.deltaY * 0.0022, -0.9, 2.8);
+  }, { passive: true });
+
   canvas.addEventListener('click', (e) => {
+    if (movedDistance > 12) return;
     const hit = getHit(e.clientX, e.clientY);
     if (hit) {
       focus(hit);
@@ -989,11 +1050,13 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   function focus(id = 'home') {
     focusedId = id;
     const v = CAMERA_VIEWS[id] || CAMERA_VIEWS.home;
-    const isNarrow = innerWidth <= 760;
-    const zBoost = isNarrow && id === 'home' ? 1.4 : isNarrow ? 0.5 : 0;
+    const aspect = innerWidth / Math.max(1, innerHeight);
+    const isPortrait = aspect < 0.8;
+    const zBoost = isPortrait && id === 'home' ? 2.35 : isPortrait ? 0.95 : innerWidth <= 760 ? 1.15 : 0;
+    gsap.to(userCam, { zoom: 0, panX: 0, duration: 0.7, ease: 'power2.out' });
     gsap.to(camAnim, {
       px: v.pos[0],
-      py: v.pos[1],
+      py: v.pos[1] + (isPortrait && id === 'home' ? 0.18 : 0),
       pz: v.pos[2] + zBoost,
       tx: v.target[0],
       ty: v.target[1],
@@ -1038,6 +1101,7 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     renderer.setSize(innerWidth, innerHeight, false);
     composer.setSize(innerWidth, innerHeight);
     useComposer = innerWidth > 680;
+    camera.fov = getAdaptiveFov();
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     focus(focusedId);
@@ -1056,8 +1120,12 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     pointer.y += (pointer.ty - pointer.y) * 0.06;
 
     const parallax = focusedId === 'home' ? 0.24 : 0.06;
-    camera.position.set(camAnim.px + pointer.x * parallax, camAnim.py + pointer.y * parallax * 0.55, camAnim.pz);
-    lookTarget.set(camAnim.tx, camAnim.ty, camAnim.tz);
+    camera.position.set(
+      camAnim.px + pointer.x * parallax + userCam.panX,
+      camAnim.py + pointer.y * parallax * 0.55,
+      camAnim.pz + userCam.zoom,
+    );
+    lookTarget.set(camAnim.tx + userCam.panX * 0.85, camAnim.ty, camAnim.tz);
     camera.lookAt(lookTarget);
 
     // Hover lift halus
