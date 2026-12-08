@@ -194,16 +194,20 @@ export function createDeskOffice({ canvas, onSelect, onHover, onProgress, onRead
   let glbDiscMesh = null;
   let glbDiscBaseZ = 0;
 
-  // Dynamic camera views (auto-calibrated once small_office.glb loads!)
+  // Exact interior camera views calibrated from small_office.glb world bounding box
+  // Room interior: X [-1.25..1.25], Y [0.00..2.50], Z [-1.25..3.23] (Window at Z = -1.65)
   const views = {
-    home:      { pos: [1.6, 1.3, 1.5], target: [0, 0.9, 0] },
-    about:     { pos: [1.1, 1.3, 1.1], target: [0, 1.1, 0] },
-    systems:   { pos: [0.8, 1.0, 0.8], target: [0, 0.9, 0] },
-    packaging: { pos: [1.0, 1.0, 1.0], target: [0, 0.8, 0] },
-    journey:   { pos: [0.9, 1.0, 0.9], target: [0, 0.8, 0] },
-    contact:   { pos: [1.1, 1.1, 1.1], target: [0, 0.9, 0] },
+    home:      { pos: [-0.26, 1.48, 1.95], target: [0.10, 1.18, -0.85] },
+    about:     { pos: [-0.42, 1.64, 0.36], target: [1.22, 1.68, 0.33] },
+    systems:   { pos: [0.48, 1.16, 0.22],  target: [0.59, 1.10, -0.69] },
+    packaging: { pos: [-0.30, 0.96, 1.42], target: [1.08, 0.52, 1.62] },
+    journey:   { pos: [0.14, 1.38, 0.12],  target: [0.14, 0.87, -0.62] },
+    contact:   { pos: [-0.42, 1.24, 0.10], target: [-1.04, 0.98, -1.04] },
   };
-  const camAnim = { px: 1.6, py: 1.3, pz: 1.5, tx: 0, ty: 0.9, tz: 0 };
+  const camAnim = {
+    px: views.home.pos[0], py: views.home.pos[1], pz: views.home.pos[2],
+    tx: views.home.target[0], ty: views.home.target[1], tz: views.home.target[2],
+  };
 
   const gltfLoader = new GLTFLoader();
   gltfLoader.load(
@@ -268,87 +272,17 @@ export function createDeskOffice({ canvas, onSelect, onHover, onProgress, onRead
         }
       });
 
-      // Auto-kalibrasi kamera dari posisi nyata Table, Chair, Window, Screen, Painting, Notepad, Pot!
+      // Posisi matahari dari luar jendela (-Z) masuk ke dalam ruangan
+      sun.position.set(-0.4, 3.2, -4.2);
+
+      // Tambahkan Sculta Optical Disc Drive di atas meja tepat di sebelah kiri monitor!
       const table = meshBoxes['Small Office_Table_0'];
       const screen = meshBoxes['Small Office_Screen_0'];
-      const chair = meshBoxes['Small Office_Chair_0'];
-      const win = meshBoxes['Small Office_Window_0'];
-      const paintings = meshBoxes['Small Office_WallPictureFrames_0'] || meshBoxes['Small Office_Painting2_0'];
-      const notepad = meshBoxes['Small Office_NotepadBook_0'];
-      const deskPaint = meshBoxes['Small Office_DeskPainting_0'] || meshBoxes['Small Office_Cupboard_0'];
-      const pot = meshBoxes['Small Office_Pot_0'] || meshBoxes['Small Office_Clockface_0'];
-
-      if (table && screen && chair) {
-        // Vektor arah dari meja ke kursi (= sisi pengguna duduk di depan meja!)
-        const deskC = table.center.clone();
-        const chairC = chair.center.clone();
-        const toUser = new THREE.Vector3(chairC.x - deskC.x, 0, chairC.z - deskC.z);
-        if (toUser.lengthSq() < 0.01) toUser.set(1, 0, 0);
-        toUser.normalize();
-
-        // Arah sinar matahari datang dari luar jendela masuk ke ruangan
-        if (win) {
-          const sunDir = win.center.clone().sub(deskC).normalize();
-          sun.position.copy(win.center).addScaledVector(sunDir, 3.8).add(new THREE.Vector3(0, 2.5, 0));
-        }
-
-        // Home POV: duduk elegan agak mundur di belakang kursi, memandang meja + monitor + jendela + lukisan
-        const homeTarget = screen.center.clone().lerp(deskC, 0.35);
-        homeTarget.y = Math.max(table.box.max.y + 0.16, screen.center.y);
-        const homePos = homeTarget.clone()
-          .addScaledVector(toUser, 1.95)
-          .add(new THREE.Vector3(0, 0.42, 0));
-
-        // Geser sedikit menyamping agar komposisi ruangan, jendela & lukisan terlihat lega
-        const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), toUser).normalize();
-        homePos.addScaledVector(side, 0.35);
-
-        views.home = { pos: [homePos.x, homePos.y, homePos.z], target: [homeTarget.x, homeTarget.y, homeTarget.z] };
-
-        // [2] Systems: fokus tepat ke layar monitor & keyboard
-        const sysT = screen.center.clone();
-        const sysP = sysT.clone().addScaledVector(toUser, 0.92).add(new THREE.Vector3(0, 0.12, 0));
-        views.systems = { pos: [sysP.x, sysP.y, sysP.z], target: [sysT.x, sysT.y, sysT.z] };
-
-        // [1] About: fokus ke galeri lukisan dinding
-        if (paintings) {
-          const abT = paintings.center.clone();
-          const abDir = homePos.clone().sub(abT).setY(0).normalize();
-          const abP = abT.clone().addScaledVector(abDir, 1.35).add(new THREE.Vector3(0, 0.05, 0));
-          views.about = { pos: [abP.x, abP.y, abP.z], target: [abT.x, abT.y, abT.z] };
-        }
-
-        // [3] Packaging: fokus ke sudut meja kanan / cupboard
-        if (deskPaint) {
-          const pkT = deskPaint.center.clone();
-          const pkP = pkT.clone().addScaledVector(toUser, 1.05).add(new THREE.Vector3(0, 0.28, 0));
-          views.packaging = { pos: [pkP.x, pkP.y, pkP.z], target: [pkT.x, pkT.y, pkT.z] };
-        }
-
-        // [4] Journey & CV: fokus ke NotepadBook di atas meja
-        if (notepad) {
-          const jrT = notepad.center.clone();
-          const jrP = jrT.clone().addScaledVector(toUser, 0.78).add(new THREE.Vector3(0, 0.48, 0));
-          views.journey = { pos: [jrP.x, jrP.y, jrP.z], target: [jrT.x, jrT.y, jrT.z] };
-        }
-
-        // [5] Contact: fokus ke tanaman pot / sudut meja
-        if (pot) {
-          const ctT = pot.center.clone();
-          const ctP = ctT.clone().addScaledVector(toUser, 1.05).add(new THREE.Vector3(0, 0.34, 0));
-          views.contact = { pos: [ctP.x, ctP.y, ctP.z], target: [ctT.x, ctT.y, ctT.z] };
-        }
-
-        // Tambahkan Sculta Optical Disc Drive di atas meja tepat di sebelah monitor!
+      if (table && screen) {
         gltfLoader.load('models/disc-drive.glb', (dGltf) => {
           const drive = dGltf.scene;
-          const drivePos = screen.center.clone()
-            .addScaledVector(side, -0.34)
-            .addScaledVector(toUser, 0.08);
-          drivePos.y = table.box.max.y;
-          drive.position.copy(drivePos);
-          drive.lookAt(drivePos.clone().add(toUser));
-          drive.scale.setScalar(0.75);
+          drive.position.set(screen.center.x - 0.36, table.box.max.y, screen.center.z + 0.08);
+          drive.scale.setScalar(0.78);
           drive.traverse((o) => {
             if (o.isMesh) {
               o.castShadow = true;
@@ -365,13 +299,6 @@ export function createDeskOffice({ canvas, onSelect, onHover, onProgress, onRead
         });
       }
 
-      // Snap awal ke home tanpa loncatan
-      camAnim.px = views.home.pos[0];
-      camAnim.py = views.home.pos[1];
-      camAnim.pz = views.home.pos[2];
-      camAnim.tx = views.home.target[0];
-      camAnim.ty = views.home.target[1];
-      camAnim.tz = views.home.target[2];
       onProgress?.(100);
       onReady?.();
     },
@@ -485,8 +412,10 @@ export function createDeskOffice({ canvas, onSelect, onHover, onProgress, onRead
     pointer.x += (pointer.tx - pointer.x) * 0.06;
     pointer.y += (pointer.ty - pointer.y) * 0.06;
 
-    const pAmt = focusedId === 'home' ? 0.18 : 0.05;
-    camera.position.set(camAnim.px + pointer.x * pAmt, camAnim.py + pointer.y * pAmt * 0.65, camAnim.pz);
+    const pAmt = focusedId === 'home' ? 0.14 : 0.04;
+    const cx = THREE.MathUtils.clamp(camAnim.px + pointer.x * pAmt, -1.06, 1.06);
+    const cy = THREE.MathUtils.clamp(camAnim.py + pointer.y * pAmt * 0.6, 0.45, 2.25);
+    camera.position.set(cx, cy, camAnim.pz);
     lookTarget.set(camAnim.tx, camAnim.ty, camAnim.tz);
     camera.lookAt(lookTarget);
 
