@@ -322,9 +322,11 @@ $('#sys-modal-close').addEventListener('click', () => {
   audio.playClick();
   sysModal.close();
 });
+sysModal.addEventListener('close', () => deskScene.triggerDiscInsert?.(false));
 sysModal.addEventListener('click', (e) => { if (e.target === sysModal) sysModal.close(); });
 
 async function openSystemModal(s) {
+  deskScene.triggerDiscInsert?.(true);
   const ui = curData().ui;
   const body = $('#sys-modal-body');
   body.innerHTML = `

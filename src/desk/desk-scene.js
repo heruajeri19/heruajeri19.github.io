@@ -6,6 +6,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import gsap from 'gsap';
 import { kraftTexture, printTexture, epsTexture, energyLabelTexture, spriteTexture } from '../textures.js';
 
@@ -257,6 +261,14 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   camera.position.set(...CAMERA_VIEWS.home.pos);
   const lookTarget = new THREE.Vector3(...CAMERA_VIEWS.home.target);
   camera.lookAt(lookTarget);
+
+  /* ---------- Tahap 4: Selective Cinematic Bloom Post-Processing ---------- */
+  let useComposer = innerWidth > 680;
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.48, 0.90);
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
 
   /* ---------- Langit Gradasi (Sky Backdrop) ---------- */
   const skyCanvas = document.createElement('canvas');
@@ -674,11 +686,45 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
   register('contact', contactGroup, 0.9);
 
   /* =====================================================================
-     TAHAP 3: LOAD MODEL 3D STUDIO (.GLB SCULTA) DENGAN GLTFLOADER
-     Menggantikan placeholder primitif secara mulus begitu .glb selesai dimuat!
+     TAHAP 3 & 4: LOAD 8 MODEL STUDIO (.GLB SCULTA) + SOFT CONTACT SHADOWS
      ===================================================================== */
+  // Soft Contact Shadows di permukaan meja oak agar semua objek menempel solid
+  const contactShadowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 6, 64, 64, 60);
+    gr.addColorStop(0, 'rgba(18, 16, 12, 0.42)');
+    gr.addColorStop(0.55, 'rgba(18, 16, 12, 0.18)');
+    gr.addColorStop(1, 'rgba(18, 16, 12, 0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const shadowMat = new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false });
+  const addContactShadow = (x, z, sx, sz) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), shadowMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.901, z);
+    scene.add(m);
+  };
+  addContactShadow(-1.46, -0.32, 0.34, 0.34); // Lampu
+  addContactShadow(-0.32, -0.34, 0.56, 0.32); // Monitor stand
+  addContactShadow(0.14, -0.28, 0.44, 0.34);  // Disc drive
+  addContactShadow(-0.38, 0.02, 0.68, 0.28);  // Keyboard
+  addContactShadow(0.0, 0.03, 0.16, 0.2);     // Mouse
+  addContactShadow(1.08, -0.06, 0.72, 0.36);  // Kardus TV
+  addContactShadow(-1.02, 0.22, 0.68, 0.46);  // Sketchbook
+  addContactShadow(0.64, 0.25, 0.24, 0.2);    // Phone dock
+  addContactShadow(0.87, 0.29, 0.22, 0.22);   // Mug kopi
+  addContactShadow(1.48, -0.44, 0.34, 0.34);  // Pot tanaman
+
   const gltfLoader = new GLTFLoader();
   let glbPlantRoot = null;
+  let glbDiscMesh = null;
+  let glbDiscBaseZ = 0;
+
   function loadHeroGLB(url, { parent, replace = [], pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, hotspotId = null, onLoaded = null }) {
     gltfLoader.load(
       url,
@@ -699,7 +745,7 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
         onLoaded?.(root);
       },
       undefined,
-      () => {}, // Fallback primitif tetap tampil jika offline
+      () => {},
     );
   }
 
@@ -719,12 +765,20 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     onLoaded: (root) => { glbPlantRoot = root; },
   });
 
-  // 3. CNC Aluminum Optical Disc Drive + Peeking Disc (bagian hotspot Systems)
+  // 3. CNC Aluminum Optical Disc Drive + Peeking Disc (animasi masuk slot!)
   loadHeroGLB('models/disc-drive.glb', {
     parent: sysGroup,
     replace: [driveBody, driveSlot, driveLed],
     pos: [0.46, 0, 0.06],
     hotspotId: 'systems',
+    onLoaded: (root) => {
+      root.traverse((o) => {
+        if (o.isMesh && /disc/i.test(o.name)) {
+          glbDiscMesh = o;
+          glbDiscBaseZ = o.position.z;
+        }
+      });
+    },
   });
 
   // 4. Mechanical Keyboard 75% (Individual Beveled Keycaps + Brass Knob)
@@ -735,7 +789,7 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     hotspotId: 'systems',
   });
 
-  // 5. Artisan Ceramic Coffee Mug + Cork Coaster (bagian hotspot Contact)
+  // 5. Artisan Ceramic Coffee Mug + Cork Coaster
   loadHeroGLB('models/coffee-mug.glb', {
     parent: contactGroup,
     replace: [mug, coffee, handle],
@@ -743,6 +797,45 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     rot: [0, -0.5, 0],
     hotspotId: 'contact',
   });
+
+  // 6. Slim Studio Monitor Frame + CNC Aluminum Stand
+  loadHeroGLB('models/monitor-frame.glb', {
+    parent: sysGroup,
+    replace: [standBase, standNeck, monitorBody],
+    pos: [0, 0, 0],
+    hotspotId: 'systems',
+  });
+
+  // 7. Sculpted Ergonomic Wireless Mouse + Brass Wheel
+  loadHeroGLB('models/ergo-mouse.glb', {
+    parent: sysGroup,
+    replace: [mouse],
+    pos: [0.32, 0, 0.37],
+    hotspotId: 'systems',
+  });
+
+  // 8. Walnut Phone Dock + Brushed Titanium Smartphone Frame
+  loadHeroGLB('models/phone-dock.glb', {
+    parent: contactGroup,
+    replace: [dock, phoneBody],
+    pos: [-0.08, 0, -0.008],
+    hotspotId: 'contact',
+  });
+
+  function triggerDiscInsert(inserted = true) {
+    if (!glbDiscMesh) return;
+    gsap.to(glbDiscMesh.position, {
+      z: inserted ? glbDiscBaseZ - 0.085 : glbDiscBaseZ,
+      duration: 0.72,
+      ease: 'power3.inOut',
+      overwrite: true,
+    });
+    gsap.to(glbDiscMesh.rotation, {
+      y: glbDiscMesh.rotation.y + (inserted ? Math.PI * 3 : -Math.PI * 2),
+      duration: 0.85,
+      ease: 'power2.out',
+    });
+  }
 
   // Uap kopi halus & debu emas di sinar jendela
   const steamTex = spriteTexture();
@@ -837,10 +930,18 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
     gsap.to(beamMat, { opacity: m.beamOp, duration: 0.9 });
     bulbMat.emissiveIntensity = name === 'sunset' ? 2.6 : 0.75;
     renderer.toneMappingExposure = m.exposure;
+    gsap.to(bloomPass, {
+      strength: name === 'sunset' ? 0.42 : 0.22,
+      radius: name === 'sunset' ? 0.62 : 0.48,
+      threshold: name === 'sunset' ? 0.78 : 0.90,
+      duration: 0.9,
+    });
   }
 
   addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight);
+    useComposer = innerWidth > 680;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     focus(focusedId);
@@ -911,9 +1012,10 @@ export function createDeskScene({ canvas, config, onSelect, onHover }) {
       monitorScreen.draw(t);
     }
 
-    renderer.render(scene, camera);
+    if (useComposer) composer.render();
+    else renderer.render(scene, camera);
   });
 
   focus('home');
-  return { focus, setMood };
+  return { focus, setMood, triggerDiscInsert };
 }
