@@ -1,6 +1,7 @@
-/* desk-main.js — Controller Cozy Bright & Lo-Fi 3D Desk + 16:9 Showcase + Supabase Sync */
+/* desk-main.js - Controller Cozy Bright & Lo-Fi 3D Desk + Finder C:\SYSTEMS + Disc Player + SFX */
 import { createDeskScene } from './desk-scene.js';
 import { createLofiAudio } from './lofi-audio.js';
+import { SHOWCASE_THEMES, buildLivePreviewHTML, createDiscLoader } from '../disc-player.js';
 import { loadLocalStore, fetchRemoteStore } from '../cms.js';
 import { LINKS, LIVE_SYSTEM_URLS } from '../site.config.js';
 import { h } from '../demo.js';
@@ -11,6 +12,8 @@ let store = loadLocalStore();
 let lang = (JSON.parse(localStorage.getItem('portfolio.settings.v1') || '{}').lang === 'en') ? 'en' : 'id';
 let mood = 'bright';
 let activeSection = null;
+let systemsView = 'finder'; // 'finder' | 'grid'
+let selectedSystemId = 'prism';
 
 // Auto-wake SnapDeploy di background
 (() => {
@@ -28,6 +31,14 @@ const LABELS = {
     welcome: 'Klik objek di meja untuk <em>menjelajah.</em>',
     liveTag: 'Live System',
     toolTag: 'Internal Tool',
+    openDisc: 'Masukkan Disk & Buka',
+    infoTitle: 'Informasi Sistem',
+    roleLabel: 'Peran',
+    roleVal: 'Packaging Eng · Full-Stack',
+    platformLabel: 'Platform',
+    statusLabel: 'Status',
+    focusLabel: 'Fokus',
+    previewFile: 'Preview.live · Motion Demo',
   },
   en: {
     about: 'About & Impact',
@@ -38,22 +49,155 @@ const LABELS = {
     welcome: 'Click any desk object to <em>explore.</em>',
     liveTag: 'Live System',
     toolTag: 'Internal Tool',
+    openDisc: 'Insert Disc & Launch',
+    infoTitle: 'Information',
+    roleLabel: 'Role',
+    roleVal: 'Packaging Eng · Full-Stack',
+    platformLabel: 'Platform',
+    statusLabel: 'Status',
+    focusLabel: 'Focus',
+    previewFile: 'Preview.live · Motion Demo',
   },
-};
-
-/* ---------- Palet kartu 16:9 ala studio showcase untuk tiap sistem ---------- */
-const SHOWCASE_THEMES = {
-  prism: { bg: 'linear-gradient(135deg,#1d5c4c,#439a86)', dot: '#2f5d50', kpis: [['128', 'Models'], ['100%', 'Accuracy'], ['4', 'Categories']], rows: [['55DEMO-A104', 'OK'], ['65DEMO-B209', 'CHECK'], ['43DEMO-C312', 'OK']] },
-  mps: { bg: 'linear-gradient(135deg,#8c3b46,#d46a6a)', dot: '#c2410c', kpis: [['35', 'P/N List'], ['2-Tier', 'Approval'], ['Auto', 'Remind']], rows: [['MPS-2026-041', 'APPROVED'], ['MPS-2026-042', 'REVIEW'], ['MPS-2026-043', 'LOCKED']] },
-  bcprc: { bg: 'linear-gradient(135deg,#1e3a8a,#3b82f6)', dot: '#2563eb', kpis: [['94%', 'Checked'], ['6', 'Sub Teams'], ['Live', 'KPI TV']], rows: [['Hardware Team', '98%'], ['Packaging Team', '100%'], ['Software Team', '91%']] },
-  gmate: { bg: 'linear-gradient(135deg,#92400e,#d97706)', dot: '#d97706', kpis: [['Dry-Run', 'Safe Mode'], ['Auto', 'Sync'], ['0', 'Missing']], rows: [['DEMO-PN-1048', 'VERIFIED'], ['DEMO-PN-2093', 'SYNCED'], ['DEMO-PN-3310', 'READY']] },
-  nprms: { bg: 'linear-gradient(135deg,#3730a3,#6366f1)', dot: '#4f46e5', kpis: [['Daily', 'Auto-Sync'], ['3', 'Sources'], ['Audit', 'Ready']], rows: [['55DEMO-A104', 'W42'], ['65DEMO-B209', 'W44'], ['75DEMO-S501', 'W46']] },
-  pone: { bg: 'linear-gradient(135deg,#0f766e,#14b8a6)', dot: '#0d9488', kpis: [['Excel', 'Export'], ['PPTX', 'Report'], ['ID/EN', 'i18n']], rows: [['EPS Cost Down', 'DONE'], ['Energy Label V2', 'ACTIVE'], ['NPD 2026', 'TRACK']] },
-  pckg: { bg: 'linear-gradient(135deg,#1f2937,#4b5563)', dot: '#334155', kpis: [['7', 'Apps'], ['Tabs', 'Expand'], ['SSO', 'Roles']], rows: [['PRISM · BOM', 'ONLINE'], ['MPS · Approval', 'ONLINE'], ['BCPRC · KPI', 'ONLINE']] },
 };
 
 function curData() {
   return store.content[lang] || store.content.id;
+}
+
+// Lo-Fi Ambient Music + Tactile SFX
+const audio = createLofiAudio();
+
+/* ---------- Render Finder C:\SYSTEMS + 16:9 Showcase ---------- */
+function renderSystemsBody(body, data) {
+  const t = LABELS[lang];
+  const systems = data.systems || [];
+  if (!systems.some((x) => x.id === selectedSystemId) && systems[0]) {
+    selectedSystemId = systems[0].id;
+  }
+
+  // Window chrome bar ala macOS Finder (C:\SYSTEMS + toggle Columns / Grid)
+  const finder = document.createElement('div');
+  finder.className = 'finder-win';
+
+  const topbar = document.createElement('div');
+  topbar.className = 'finder-bar';
+  topbar.innerHTML = `
+    <div class="finder-left">
+      <span class="finder-dots"><i></i><i></i><i></i></span>
+      <span class="finder-path">C:\\SYSTEMS</span>
+    </div>
+    <div class="finder-views" role="tablist" aria-label="View mode">
+      <button type="button" class="fv-btn ${systemsView === 'finder' ? 'is-on' : ''}" data-view="finder" title="Column Explorer">◫</button>
+      <button type="button" class="fv-btn ${systemsView === 'grid' ? 'is-on' : ''}" data-view="grid" title="16:9 Showcase Grid">⊞</button>
+    </div>`;
+  topbar.querySelectorAll('.fv-btn').forEach((btn) => {
+    btn.addEventListener('mouseenter', () => audio.playHover());
+    btn.addEventListener('click', () => {
+      audio.playClick();
+      systemsView = btn.dataset.view;
+      renderSystemsBody(body, data);
+    });
+  });
+
+  const stage = document.createElement('div');
+  stage.className = 'finder-stage';
+
+  if (systemsView === 'finder') {
+    const activeSys = systems.find((x) => x.id === selectedSystemId) || systems[0];
+    const st = SHOWCASE_THEMES[activeSys.id] || SHOWCASE_THEMES.pckg;
+    const isLive = !!(activeSys.liveUrl || store.liveSystems[activeSys.id] || LIVE_SYSTEM_URLS[activeSys.id]);
+
+    const cols = document.createElement('div');
+    cols.className = 'finder-cols';
+
+    // Kolom 1: Daftar Folder Sistem
+    const listCol = document.createElement('div');
+    listCol.className = 'finder-list';
+    systems.forEach((s) => {
+      const th = SHOWCASE_THEMES[s.id] || SHOWCASE_THEMES.pckg;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `finder-item ${s.id === activeSys.id ? 'is-active' : ''}`;
+      row.innerHTML = `
+        <span class="f-folder" style="--fc:${th.folder}" aria-hidden="true"></span>
+        <span class="f-name">${s.code} <small>${s.title}</small></span>
+        <span class="f-chev">›</span>`;
+      row.addEventListener('mouseenter', () => audio.playHover());
+      row.addEventListener('click', () => {
+        audio.playClick();
+        selectedSystemId = s.id;
+        renderSystemsBody(body, data);
+      });
+      listCol.append(row);
+    });
+
+    // Kolom 2: Detail & Metadata
+    const infoCol = document.createElement('div');
+    infoCol.className = 'finder-info';
+    infoCol.innerHTML = `
+      <h3 class="fi-title">${activeSys.code} · ${activeSys.title}</h3>
+      <p class="fi-sub">${isLive ? t.liveTag : t.toolTag} · ${(activeSys.stack || []).slice(0, 2).join(' · ')}</p>
+      <p class="fi-benefit">${activeSys.benefit}</p>
+      <p class="fi-purpose">${activeSys.purpose}</p>
+      <h4 class="fi-h">${t.infoTitle}</h4>
+      <dl class="fi-meta">
+        <div><dt>${t.roleLabel}</dt><dd>${t.roleVal}</dd></div>
+        <div><dt>${t.platformLabel}</dt><dd>${st.platform}</dd></div>
+        <div><dt>${t.statusLabel}</dt><dd>${isLive ? t.liveTag : t.toolTag}</dd></div>
+        <div><dt>${t.focusLabel}</dt><dd>${st.focus}</dd></div>
+      </dl>`;
+
+    // Kolom 3: Animated Live Preview + Tombol Insert Disc
+    const prevCol = document.createElement('div');
+    prevCol.className = 'finder-preview';
+    prevCol.innerHTML = `
+      ${buildLivePreviewHTML(activeSys, false)}
+      <p class="fp-file">${t.previewFile}</p>
+      <button type="button" class="fp-open">
+        <span class="fp-disc-ico" aria-hidden="true">◉</span>
+        <span>${t.openDisc}</span>
+      </button>`;
+    const openBtn = prevCol.querySelector('.fp-open');
+    openBtn.addEventListener('mouseenter', () => audio.playHover());
+    openBtn.addEventListener('click', () => {
+      audio.playClick();
+      openSystemModal(activeSys);
+    });
+    prevCol.querySelector('.lp-wrap')?.addEventListener('click', () => {
+      audio.playClick();
+      openSystemModal(activeSys);
+    });
+
+    cols.append(listCol, infoCol, prevCol);
+    stage.append(cols);
+  } else {
+    // Mode 16:9 Showcase Grid dengan animasi hidup
+    const grid = document.createElement('div');
+    grid.className = 'showcase-grid';
+    systems.forEach((s) => {
+      const st = SHOWCASE_THEMES[s.id] || SHOWCASE_THEMES.pckg;
+      const isLive = !!(s.liveUrl || store.liveSystems[s.id] || LIVE_SYSTEM_URLS[s.id]);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'sc-card';
+      card.innerHTML = `
+        ${buildLivePreviewHTML(s, false)}
+        <div class="sc-foot">
+          <span>${s.code} · ${s.title}</span>
+          <span class="sc-cat"><i style="background:${st.accent}"></i>${isLive ? t.liveTag : t.toolTag}</span>
+        </div>`;
+      card.addEventListener('mouseenter', () => audio.playHover());
+      card.addEventListener('click', () => {
+        audio.playClick();
+        openSystemModal(s);
+      });
+      grid.append(card);
+    });
+    stage.append(grid);
+  }
+
+  finder.append(topbar, stage);
+  body.replaceChildren(finder);
 }
 
 /* ---------- Render isi drawer per objek meja ---------- */
@@ -66,6 +210,7 @@ function openSection(id) {
   const title = $('#panel-title');
   const body = $('#panel-body');
 
+  panel.classList.toggle('desk-panel--wide', id === 'systems');
   document.querySelectorAll('.leg-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.go === id));
   $('#desk-welcome').classList.add('is-hidden');
   body.replaceChildren();
@@ -92,35 +237,7 @@ function openSection(id) {
   } else if (id === 'systems') {
     eyebrow.textContent = data.ui.systemsEyebrow;
     title.innerHTML = data.ui.systemsTitle;
-    const p = document.createElement('p');
-    p.className = 'd-lead';
-    p.innerHTML = data.ui.systemsLead;
-    const grid = document.createElement('div');
-    grid.className = 'showcase-grid';
-    data.systems.forEach((s) => {
-      const st = SHOWCASE_THEMES[s.id] || SHOWCASE_THEMES.pckg;
-      const isLive = !!(s.liveUrl || store.liveSystems[s.id] || LIVE_SYSTEM_URLS[s.id]);
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'sc-card';
-      card.innerHTML = `
-        <div class="sc-thumb" style="background:${st.bg}">
-          <div class="sc-win">
-            <div class="sc-win-bar"><i></i><i></i><i></i><span>${s.code} · ${s.title}</span></div>
-            <div class="sc-win-body">
-              <div class="sc-kpis">${st.kpis.map(([v, l]) => `<div class="sc-kpi"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-              <div class="sc-rows">${st.rows.map(([a, b]) => `<div class="sc-row"><span>${a}</span><span class="sc-pill">${b}</span></div>`).join('')}</div>
-            </div>
-          </div>
-        </div>
-        <div class="sc-foot">
-          <span>${s.code} · ${s.title}</span>
-          <span class="sc-cat"><i style="background:${st.dot}"></i>${isLive ? LABELS[lang].liveTag : LABELS[lang].toolTag}</span>
-        </div>`;
-      card.addEventListener('click', () => openSystemModal(s));
-      grid.append(card);
-    });
-    body.append(p, grid);
+    renderSystemsBody(body, data);
   } else if (id === 'packaging') {
     eyebrow.textContent = data.ui.craftEyebrow;
     title.innerHTML = data.ui.craftTitle;
@@ -182,6 +299,7 @@ function openSection(id) {
       a.target = l.key === 'email' ? '_self' : '_blank';
       a.rel = 'noopener noreferrer';
       a.innerHTML = `<span>${l.label}</span><b>${l.key === 'whatsapp' ? '+' + raw.replace(/\D/g, '') : l.text(raw)}</b>`;
+      a.addEventListener('mouseenter', () => audio.playHover());
       list.append(a);
     });
     body.append(p, list);
@@ -198,9 +316,12 @@ function closeSection() {
   deskScene.focus('home');
 }
 
-/* ---------- Modal Live System ---------- */
+/* ---------- Modal Live System + Optical Disc-Insert Player ---------- */
 const sysModal = $('#sys-modal');
-$('#sys-modal-close').addEventListener('click', () => sysModal.close());
+$('#sys-modal-close').addEventListener('click', () => {
+  audio.playClick();
+  sysModal.close();
+});
 sysModal.addEventListener('click', (e) => { if (e.target === sysModal) sysModal.close(); });
 
 async function openSystemModal(s) {
@@ -225,7 +346,7 @@ async function openSystemModal(s) {
     caption.replaceChildren(h('b', { text: ui.featurePrefix }), screens[i].feature);
     view.replaceChildren(screens[i].render(ctx));
   };
-  screens.forEach((sc, i) => tabs.append(h('button', { type: 'button', role: 'tab', class: 'app-tab', onclick: () => show(i), text: sc.title })));
+  screens.forEach((sc, i) => tabs.append(h('button', { type: 'button', role: 'tab', class: 'app-tab', onclick: () => { audio.playClick(); show(i); }, text: sc.title })));
 
   const fsBtn = h('button', { type: 'button', class: 'app-fs', text: '⛶' });
   const appEl = h(
@@ -235,11 +356,20 @@ async function openSystemModal(s) {
     h('div', { class: 'app-body' }, tabs, h('div', { class: 'app-main' }, caption, view)),
   );
   host.append(appEl);
-  fsBtn.addEventListener('click', () => appEl.classList.toggle('is-full'));
+  fsBtn.addEventListener('click', () => {
+    audio.playClick();
+    appEl.classList.toggle('is-full');
+  });
   show(0);
 
-  // Sambungkan live SnapDeploy + loading screen persentase
   const liveUrl = (s.liveUrl || store.liveSystems[s.id] || LIVE_SYSTEM_URLS[s.id] || '').trim();
+  const disc = createDiscLoader({
+    code: s.code,
+    title: s.title,
+    lang,
+    playSfx: () => audio.playDiscInsert(),
+  });
+
   if (liveUrl) {
     const bar = appEl.querySelector('.app-bar');
     const mock = appEl.querySelector('.app-body');
@@ -247,12 +377,8 @@ async function openSystemModal(s) {
     const sw = h('button', { type: 'button', class: 'app-mode', text: lang === 'en' ? 'Show mockup' : 'Lihat preview tiruan' });
     bar.insertBefore(sw, fsBtn);
 
-    const pctEl = h('b', { text: '15%' });
-    const fillEl = h('i', { class: 'sys-load-fill' });
-    fillEl.style.width = '15%';
-    const loader = h('div', { class: 'sys-loader' }, h('div', { class: 'sys-loader-card' }, h('div', { class: 'sys-load-head' }, h('span', { text: `Menyiapkan ${s.code}...` }), pctEl), h('div', { class: 'sys-load-track' }, fillEl)));
     const iframe = h('iframe', { title: s.title });
-    const frame = h('div', { class: 'app-live' }, loader, iframe);
+    const frame = h('div', { class: 'app-live' }, disc.el, iframe);
     mock.after(frame);
 
     let live = true;
@@ -262,41 +388,30 @@ async function openSystemModal(s) {
       badge.textContent = live ? ui.liveBadge : ui.previewBadge;
       sw.textContent = live ? (lang === 'en' ? 'Show mockup' : 'Lihat preview tiruan') : (lang === 'en' ? 'Show live app' : 'Lihat sistem asli');
     };
-    sw.addEventListener('click', () => { live = !live; apply(); });
+    sw.addEventListener('click', () => { audio.playClick(); live = !live; apply(); });
     apply();
 
-    let pct = 15;
-    let done = false;
-    const tmr = setInterval(() => {
-      if (done) return;
-      pct = Math.min(92, pct + 5);
-      pctEl.textContent = `${pct}%`;
-      fillEl.style.width = `${pct}%`;
-    }, 380);
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearInterval(tmr);
-      pctEl.textContent = '100%';
-      fillEl.style.width = '100%';
-      setTimeout(() => loader.classList.add('is-done'), 200);
-      setTimeout(() => loader.remove(), 550);
-    };
-    iframe.addEventListener('load', finish);
+    iframe.addEventListener('load', () => disc.finish());
+    sysModal.showModal();
     try {
       const hr = await fetch(`${new URL(liveUrl).origin}/health`);
       if (!hr.ok) throw new Error('offline');
+      disc.setPct(82, lang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
       iframe.src = liveUrl;
-      setTimeout(finish, 8000);
+      setTimeout(() => disc.finish(), 8500);
     } catch {
-      done = true;
-      clearInterval(tmr);
-      loader.remove();
+      disc.abort();
       live = false;
       apply();
     }
+  } else {
+    // Sistem non-live (GMATE / NPRMS): tetap tampilkan animasi disk masuk sebelum layar mockup
+    const mock = appEl.querySelector('.app-body');
+    mock.style.position = 'relative';
+    mock.append(disc.el);
+    sysModal.showModal();
+    disc.finish();
   }
-  sysModal.showModal();
 }
 
 /* ---------- Boot 3D Cozy Desk ---------- */
@@ -304,8 +419,12 @@ const tipEl = $('#hover-tip');
 const deskScene = createDeskScene({
   canvas: $('#desk-gl'),
   config: store.profile,
-  onSelect: (id) => openSection(id),
-  onHover: (id, x, y) => {
+  onSelect: (id) => {
+    audio.playClick();
+    openSection(id);
+  },
+  onHover: (id, x, y, changed) => {
+    if (changed && id) audio.playHover();
     if (!id) {
       tipEl.hidden = true;
       return;
@@ -317,11 +436,9 @@ const deskScene = createDeskScene({
   },
 });
 
-// Hilangkan loader halus
 $('#loader-fill').style.width = '100%';
 setTimeout(() => $('#desk-loader').classList.add('is-done'), 350);
 
-// Sync bahasa & tombol navigasi
 function applyLabels() {
   $('#desk-name').textContent = store.profile.name || 'Heru Ajeri Ramadhani';
   $('#welcome-title').innerHTML = LABELS[lang].welcome;
@@ -334,7 +451,9 @@ function applyLabels() {
 applyLabels();
 
 document.querySelectorAll('.leg-btn').forEach((btn) => {
+  btn.addEventListener('mouseenter', () => audio.playHover());
   btn.addEventListener('click', () => {
+    audio.playClick();
     const id = btn.dataset.go;
     if (activeSection === id) closeSection();
     else {
@@ -344,14 +463,18 @@ document.querySelectorAll('.leg-btn').forEach((btn) => {
   });
 });
 
-$('#panel-close').addEventListener('click', closeSection);
-$('#desk-home-btn').addEventListener('click', closeSection);
+document.querySelectorAll('.desk-chip, .desk-brand').forEach((el) => {
+  el.addEventListener('mouseenter', () => audio.playHover());
+});
 
-// Shortcut keyboard [1]..[5] dan Esc
+$('#panel-close').addEventListener('click', () => { audio.playClick(); closeSection(); });
+$('#desk-home-btn').addEventListener('click', () => { audio.playClick(); closeSection(); });
+
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   const map = { '1': 'about', '2': 'systems', '3': 'packaging', '4': 'journey', '5': 'contact' };
   if (map[e.key]) {
+    audio.playClick();
     deskScene.focus(map[e.key]);
     openSection(map[e.key]);
   } else if (e.key === 'Escape' && !sysModal.open && activeSection) {
@@ -359,28 +482,25 @@ addEventListener('keydown', (e) => {
   }
 });
 
-// Mood Bright / Lo-Fi Sunset
 $('#mood-btn').addEventListener('click', () => {
+  audio.playClick();
   mood = mood === 'bright' ? 'sunset' : 'bright';
   document.body.dataset.mood = mood;
   $('#mood-btn').textContent = mood === 'bright' ? '☀ Bright' : '☾ Sunset';
   deskScene.setMood(mood);
 });
 
-// Bahasa ID / EN
 $('#lang-btn').addEventListener('click', () => {
+  audio.playClick();
   lang = lang === 'id' ? 'en' : 'id';
   applyLabels();
 });
 
-// Lo-Fi Ambient Music
-const audio = createLofiAudio();
 $('#music-btn').addEventListener('click', () => {
   const on = audio.toggle();
   $('#music-btn').setAttribute('aria-pressed', String(on));
 });
 
-// Sync data remote dari Supabase (supaya editan /admin langsung tampil di Cozy 3D!)
 fetchRemoteStore().then((remote) => {
   if (remote) {
     store = remote;

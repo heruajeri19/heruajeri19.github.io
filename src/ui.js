@@ -1,6 +1,7 @@
 /* ui.js — Render konten portofolio dari CMS store (bilingual ID/EN) + aksi Edit/Hapus Admin */
 import { LINKS, LIVE_SYSTEM_URLS } from './site.config.js';
 import { h } from './demo.js';
+import { buildLivePreviewHTML, createDiscLoader } from './disc-player.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -173,8 +174,8 @@ export function renderPortfolio({ data, profile, liveSystems, lang, isAdmin, adm
     card.tabIndex = 0;
     card.dataset.id = s.id;
     card.innerHTML = `
-      <span class="card-idx">${String(i + 1).padStart(2, '0')}</span>
-      <span class="card-code">${s.code}</span>
+      <div class="card-preview">${buildLivePreviewHTML(s, true)}</div>
+      <div class="card-meta-row"><span class="card-idx">${String(i + 1).padStart(2, '0')}</span><span class="card-code">${s.code}</span></div>
       <span class="card-benefit">${s.benefit}</span>
       <span class="card-title">${s.title}</span>
       <span class="card-chips">${(s.highlights || []).map((f) => `<i>${f}</i>`).join('')}</span>
@@ -398,43 +399,32 @@ async function attachLive(appEl, s, fsBtn, ui) {
   const configuredUrl = (s.liveUrl || currentLiveUrls[s.id] || LIVE_SYSTEM_URLS[s.id] || '').trim();
   let baseUrl = configuredUrl;
   if (!baseUrl) {
-    if (!isLocalEnv()) return;
-    const port = LIVE_PORTS[s.id];
-    if (!port) return;
-    baseUrl = `http://${location.hostname || 'localhost'}:${port}/`;
+    if (isLocalEnv() && LIVE_PORTS[s.id]) {
+      baseUrl = `http://${location.hostname || 'localhost'}:${LIVE_PORTS[s.id]}/`;
+    }
   }
-  const url = currentIsAdmin ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}adminMode=1` : baseUrl;
-
   const bar = appEl.querySelector('.app-bar');
   const mock = appEl.querySelector('.app-body');
   if (!bar || !mock) return;
+
+  // Jika sistem non-live (misal GMATE / NPRMS), tetap mainkan animasi disk masuk sebelum layar mockup tampil
+  if (!baseUrl) {
+    const disc = createDiscLoader({ code: s.code, title: s.title, lang: activeLang });
+    mock.style.position = 'relative';
+    mock.append(disc.el);
+    disc.finish();
+    return;
+  }
+
+  const url = currentIsAdmin ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}adminMode=1` : baseUrl;
   const badge = bar.querySelector('.app-badge');
   const sw = h('button', { type: 'button', class: 'app-mode', text: activeLang === 'en' ? 'Show mockup' : 'Lihat preview tiruan' });
   bar.insertBefore(sw, fsBtn);
 
-  // Loading screen berpersentase yang halus (menghilangkan layar putih saat container bangun)
-  const pctEl = h('b', { class: 'sys-load-pct', text: '12%' });
-  const fillEl = h('i', { class: 'sys-load-fill' });
-  fillEl.style.width = '12%';
-  const stepEl = h('p', {
-    class: 'sys-load-step',
-    text: activeLang === 'en' ? `Waking ${s.code} container...` : `Menghubungkan server ${s.code}...`,
-  });
-  const loader = h(
-    'div',
-    { class: 'sys-loader' },
-    h(
-      'div',
-      { class: 'sys-loader-card' },
-      h('span', { class: 'sys-load-tag', text: `${s.code} · LIVE DEMO` }),
-      h('div', { class: 'sys-load-head' }, h('span', { text: activeLang === 'en' ? 'Preparing live system' : 'Menyiapkan sistem asli' }), pctEl),
-      h('div', { class: 'sys-load-track' }, fillEl),
-      stepEl,
-    ),
-  );
-
+  // Optical Disc-Insert Player overlay (animasi disk masuk + persentase halus)
+  const disc = createDiscLoader({ code: s.code, title: s.title, lang: activeLang });
   const iframe = h('iframe', { title: s.title + ' (live)' });
-  const frame = h('div', { class: 'app-live' }, loader, iframe);
+  const frame = h('div', { class: 'app-live' }, disc.el, iframe);
   mock.after(frame);
 
   let live = true;
@@ -450,38 +440,7 @@ async function attachLive(appEl, s, fsBtn, ui) {
   });
   apply();
 
-  // Animasi persentase realistis (12% -> 92% selama wakeup, lalu 100% saat iframe selesai muat)
-  let pct = 12;
-  let done = false;
-  const setPct = (v, msg) => {
-    pct = Math.max(pct, Math.min(100, v));
-    pctEl.textContent = `${Math.round(pct)}%`;
-    fillEl.style.width = `${pct}%`;
-    if (msg) stepEl.textContent = msg;
-  };
-  const ticker = setInterval(() => {
-    if (done) return;
-    const step = pct < 50 ? 5.5 : pct < 80 ? 2.4 : 0.7;
-    const next = Math.min(93, pct + step);
-    const msg =
-      next < 45
-        ? activeLang === 'en' ? `Waking ${s.code} server...` : `Membangunkan server ${s.code}...`
-        : next < 78
-          ? activeLang === 'en' ? 'Loading TO-BE database...' : 'Memuat database TO-BE...'
-          : activeLang === 'en' ? 'Rendering interface...' : 'Menyiapkan antarmuka...';
-    setPct(next, msg);
-  }, 420);
-
-  const finishLoad = () => {
-    if (done) return;
-    done = true;
-    clearInterval(ticker);
-    setPct(100, activeLang === 'en' ? 'Ready!' : 'Siap digunakan!');
-    setTimeout(() => loader.classList.add('is-done'), 260);
-    setTimeout(() => loader.remove(), 650);
-  };
-
-  iframe.addEventListener('load', finishLoad);
+  iframe.addEventListener('load', () => disc.finish());
 
   try {
     const ctl = new AbortController();
@@ -490,14 +449,11 @@ async function attachLive(appEl, s, fsBtn, ui) {
     const hr = await fetch(`${origin}/health`, { signal: ctl.signal });
     clearTimeout(t);
     if (!hr.ok) throw new Error('Gateway not ready');
-    setPct(82, activeLang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
+    disc.setPct(82, activeLang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
     iframe.src = url;
-    // Fallback jika iframe.onload terlambat
-    setTimeout(finishLoad, 9000);
+    setTimeout(() => disc.finish(), 9000);
   } catch {
-    done = true;
-    clearInterval(ticker);
-    loader.remove();
+    disc.abort();
     live = false;
     apply();
     sw.textContent = activeLang === 'en' ? 'Open live app ↗' : 'Buka sistem asli ↗';
