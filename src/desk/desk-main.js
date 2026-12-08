@@ -1,5 +1,5 @@
-/* desk-main.js - Controller Full 3D Blender Office (small_office.glb) + Finder C:\SYSTEMS + Disc Player + SFX */
-import { createDeskOffice } from './desk-office.js';
+/* desk-main.js - Controller Cozy Photorealistic Studio Desk + Finder C:\SYSTEMS + Disc Player + SFX */
+import { createDeskStage } from './desk-stage.js';
 import { createLofiAudio } from './lofi-audio.js';
 import { SHOWCASE_THEMES, buildLivePreviewHTML, createDiscLoader } from '../disc-player.js';
 import { loadLocalStore, fetchRemoteStore } from '../cms.js';
@@ -416,16 +416,14 @@ async function openSystemModal(s) {
   }
 }
 
-/* ---------- Boot Full 3D Blender Office (small_office.glb) ---------- */
+/* ---------- Boot Photorealistic Cozy Studio Desk ---------- */
 const tipEl = $('#hover-tip');
-const deskScene = createDeskOffice({
-  canvas: $('#desk-gl'),
-  onProgress: (pct) => {
-    $('#loader-fill').style.width = `${Math.max(15, pct)}%`;
-  },
+const deskScene = createDeskStage({
+  container: $('#desk-stage'),
+  config: store.profile,
   onReady: () => {
     $('#loader-fill').style.width = '100%';
-    setTimeout(() => $('#desk-loader').classList.add('is-done'), 320);
+    setTimeout(() => $('#desk-loader').classList.add('is-done'), 260);
   },
   onSelect: (id) => {
     audio.playClick();
@@ -443,6 +441,11 @@ const deskScene = createDeskOffice({
     tipEl.hidden = false;
   },
 });
+
+setTimeout(() => {
+  $('#loader-fill').style.width = '100%';
+  $('#desk-loader').classList.add('is-done');
+}, 1400);
 
 function applyLabels() {
   $('#desk-name').textContent = store.profile.name || 'Heru Ajeri Ramadhani';
