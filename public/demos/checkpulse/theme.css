@@ -1,0 +1,167 @@
+/* ============================================================================
+   theme.css — LIGHT THEME BCPRC (aksen LG Red / Maroon #a6192e)
+
+   CARA KERJA
+   - File ini dimuat SETELAH style.css dan hanya berisi override.
+   - Seluruh aturan dibungkus [data-theme="light"] pada <html>, jadi ketika
+     atribut itu tidak ada, tampilan 100% sama seperti sebelumnya (dark).
+   - style.css TIDAK diubah sama sekali, sehingga risiko merusak tampilan
+     lama praktis nol dan rollback cukup dengan menghapus <link> ini.
+
+   CATATAN KONTRAS
+   - Aksen dibuat #a6192e (LG red) dengan pasangan gelap #7a1224 untuk
+     gradient. Keduanya lolos kontras terhadap teks putih.
+   - Warna status (ok/warn/bad) sedikit digelapkan agar tetap terbaca di atas
+     permukaan putih — di tema gelap warna aslinya dipertahankan.
+   ========================================================================== */
+
+[data-theme="light"]{
+  /* permukaan */
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#eef1f7; --surface-3:#e3e7f0;
+  --line:#dbe1ec; --line-soft:#e9edf4;
+  /* teks */
+  --text:#1a2236; --text-dim:#4a5570; --text-mute:#7a869e;
+  /* aksen — LG red / maroon */
+  --accent:#a6192e; --accent-2:#7a1224;
+  /* status (sedikit digelapkan agar kontras di atas putih) */
+  --ok:#15803d; --warn:#b45309; --bad:#dc2626; --idle:#64748b;
+}
+
+/* ---- scrollbar ---- */
+[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c3ccdc;border:2px solid var(--bg)}
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#a8b4c9}
+
+/* ---- kedalaman: di tema terang bayangan harus jauh lebih lembut ---- */
+[data-theme="light"] .card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .chart-card,
+[data-theme="light"] .team-card{box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04)}
+[data-theme="light"] .team-card:hover{box-shadow:0 8px 24px rgba(16,24,40,.12)}
+[data-theme="light"] .pop{box-shadow:0 12px 34px rgba(16,24,40,.18)}
+[data-theme="light"] #dlg{box-shadow:0 20px 60px rgba(16,24,40,.24)}
+[data-theme="light"] #dlg::backdrop{background:rgba(26,34,54,.42)}
+
+/* ---- sidebar & navigasi ---- */
+[data-theme="light"] .brand-logo{color:#fff}
+[data-theme="light"] .nav-item.active{
+  background:linear-gradient(90deg,rgba(166,25,46,.12),rgba(166,25,46,.02));
+  color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)
+}
+[data-theme="light"] .sidebar.collapsed .nav-item::after{
+  background:#1a2236;color:#fff;border-color:#1a2236
+}
+
+/* ---- topbar ---- */
+[data-theme="light"] .btn-sync{box-shadow:0 3px 10px rgba(166,25,46,.22)}
+[data-theme="light"] .avatar{color:var(--accent)}
+
+/* ---- tabel ---- */
+[data-theme="light"] .col-model{color:#0f1626}
+[data-theme="light"] .empty-cell{color:#aab3c4}
+[data-theme="light"] .th-sort{color:#9aa4b8}
+[data-theme="light"] .th-ic{color:#8a95ab}
+[data-theme="light"] .th-ic.active{color:var(--accent);background:rgba(166,25,46,.12)}
+[data-theme="light"] tbody tr:hover{background:#f7f9fd}
+
+/* badge PIC — dibuat lebih pekat agar terbaca di atas latar putih */
+[data-theme="light"] .pic-badge.done{background:rgba(21,128,61,.12);color:#15803d;border-color:rgba(21,128,61,.30)}
+[data-theme="light"] .pic-badge.pending{background:rgba(71,85,105,.10);color:#475569;border-color:rgba(71,85,105,.24)}
+[data-theme="light"] .pic-badge.late{background:rgba(220,38,38,.10);color:#b91c1c;border-color:rgba(220,38,38,.30)}
+[data-theme="light"] .due-late{color:#b91c1c!important}
+[data-theme="light"] .state-chip{background:var(--surface-3);color:var(--text-dim)}
+
+/* ---- popover filter ---- */
+[data-theme="light"] .pop .opt:hover{background:var(--surface-3)}
+[data-theme="light"] .delayed-row{color:#b91c1c}
+
+/* ---- dialog ---- */
+[data-theme="light"] .dlg-drag::after{background:#c3ccdc}
+
+/* ---- data sync ---- */
+[data-theme="light"] .sync-log{background:#0f1626;color:#cfd8e8;border-color:#0f1626}
+[data-theme="light"] .btn-update{background:#6d28d9}
+[data-theme="light"] .btn-new{background:#0f766e}
+
+/* ---- dashboard: hero & segmented control ---- */
+[data-theme="light"] .hero{
+  background:linear-gradient(120deg,#a6192e 0%,#8c1527 55%,#5f0f1d 100%);
+  border-color:#8c1527
+}
+[data-theme="light"] .hero h2{color:#fff}
+[data-theme="light"] .hero .hero-sub{color:#f3d4d9}
+[data-theme="light"] .seg{background:rgba(255,255,255,.16)}
+[data-theme="light"] .seg button{color:#fbe9ec}
+[data-theme="light"] .seg button:hover{background:rgba(255,255,255,.16)}
+[data-theme="light"] .seg button.on{background:#fff;color:#8c1527}
+/* segmented control versi terang (di dalam kartu chart) */
+[data-theme="light"] .seg.seg-light{background:var(--surface-2)}
+[data-theme="light"] .seg.seg-light button{color:var(--text-dim)}
+[data-theme="light"] .seg.seg-light button:hover{background:var(--surface-3);color:var(--text)}
+[data-theme="light"] .seg.seg-light button.on{background:var(--accent);color:#fff}
+[data-theme="light"] .seg.seg-light.tone-violet button.on{background:#6d28d9}
+[data-theme="light"] .seg.seg-light.tone-teal button.on{background:#0f766e}
+
+/* ---- dashboard: kartu statistik ---- */
+[data-theme="light"] .ic-blue{background:rgba(166,25,46,.10);color:var(--accent)}
+[data-theme="light"] .ic-green{background:rgba(21,128,61,.10);color:#15803d}
+[data-theme="light"] .ic-violet{background:rgba(109,40,217,.10);color:#6d28d9}
+[data-theme="light"] .ic-red{background:rgba(220,38,38,.10);color:#dc2626}
+
+/* ---- chart ---- */
+[data-theme="light"] .bars rect.bar{fill:#c98a95}
+[data-theme="light"] .bars rect.bar:hover{fill:var(--accent-2)}
+[data-theme="light"] .bars rect.bar.today{fill:var(--accent)}
+[data-theme="light"] .bars text.ax{fill:var(--text-mute)}
+[data-theme="light"] .bars line.grid{stroke:var(--line)}
+[data-theme="light"] .chart-tip{background:#1a2236;color:#fff;border-color:#1a2236;
+  box-shadow:0 8px 24px rgba(16,24,40,.24)}
+
+/* ---- drill-down ---- */
+[data-theme="light"] .sub-head{background:var(--surface-3)}
+[data-theme="light"] .dl-btn{background:var(--surface-3)}
+[data-theme="light"] .dl-btn:hover{background:var(--accent);color:#fff}
+
+/* ---- halaman PIC ---- */
+[data-theme="light"] table.pic-table tbody tr.unassigned{background:rgba(180,83,9,.08)}
+[data-theme="light"] table.pic-table tbody tr.dirty{background:rgba(166,25,46,.08)}
+[data-theme="light"] .bulk-bar{background:rgba(166,25,46,.08)}
+[data-theme="light"] .pic-in.ro{background:var(--surface-2);color:var(--text-mute)}
+[data-theme="light"] .pic-del{color:#dc2626}
+[data-theme="light"] .pic-del:hover{background:rgba(220,38,38,.12)}
+[data-theme="light"] .pic-save-row{color:#fff}
+[data-theme="light"] .tm-swatch{border-color:rgba(0,0,0,.12)}
+
+/* ---- kotak hasil ---- */
+[data-theme="light"] .res-box.ok{background:rgba(21,128,61,.10);border-color:rgba(21,128,61,.32);color:#14532d}
+[data-theme="light"] .res-box.bad{background:rgba(220,38,38,.09);border-color:rgba(220,38,38,.32);color:#991b1b}
+
+/* ============================================================================
+   Tombol toggle tema (dipakai di kedua tema)
+   ========================================================================== */
+.theme-toggle{
+  width:clamp(34px,2.3vw,44px);height:clamp(34px,2.3vw,44px);
+  border:1px solid var(--line);background:var(--surface-2);color:var(--text-dim);
+  border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:.15s;font-size:var(--fs-h2);line-height:1
+}
+.theme-toggle:hover{background:var(--surface-3);color:var(--accent)}
+.theme-toggle svg{width:18px;height:18px}
+
+/* ============================================================================
+   Chip Business Type (B2B / B2C / Unclassified) — dipakai di tabel & dashboard
+   ========================================================================== */
+.biz-chip{display:inline-block;padding:2px 9px;border-radius:7px;font-size:var(--fs-xs);
+  font-weight:800;white-space:nowrap;letter-spacing:.3px}
+.biz-chip.b2b{background:rgba(37,99,235,.16);color:#7fb0ff;border:1px solid rgba(37,99,235,.34)}
+.biz-chip.b2c{background:rgba(217,70,239,.16);color:#f0abfc;border:1px solid rgba(217,70,239,.34)}
+.biz-chip.none{background:rgba(148,163,184,.14);color:#94a3b8;border:1px solid rgba(148,163,184,.30)}
+[data-theme="light"] .biz-chip.b2b{background:rgba(37,99,235,.10);color:#1d4ed8;border-color:rgba(37,99,235,.30)}
+[data-theme="light"] .biz-chip.b2c{background:rgba(192,38,211,.10);color:#a21caf;border-color:rgba(192,38,211,.30)}
+[data-theme="light"] .biz-chip.none{background:rgba(100,116,139,.10);color:#64748b;border-color:rgba(100,116,139,.26)}
+
+/* baris creator pada popup Business Type */
+.biz-row{display:grid;grid-template-columns:auto 1.4fr 1fr auto auto auto;gap:10px;
+  align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:var(--fs-sm)}
+.biz-row:last-child{border-bottom:none}
+.biz-hits{color:var(--text-mute);font-size:var(--fs-xs);white-space:nowrap}
+.biz-id{color:var(--text-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

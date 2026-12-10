@@ -181,7 +181,7 @@ function createMonitorCanvas() {
     // Sidebar folder list
     g.fillStyle = '#181f2c';
     g.fillRect(0, 38, 190, 382);
-    const items = ['PRISM · BOM', 'MPS · Approval', 'BCPRC · KPI', 'GMATE · Items', 'NPRMS · Plan', 'P-ONE · Tasks', 'PCKG · Portal'];
+    const items = ['VERIBO · BOM', 'SPECFLOW · App', 'CHECKPULSE · KPI', 'PARTGUARD · Part', 'LAUNCHSYNC · Plan', 'PACKHUB · Tasks', 'ENGDECK · Portal'];
     const activeIdx = Math.floor(t * 0.4) % items.length;
     items.forEach((it, i) => {
       if (i === activeIdx) {

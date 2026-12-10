@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="../mock-api.js" data-app="checkpulse"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CHECKPULSE — BOM Checking Progress</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="rcx.css" />
+<link rel="stylesheet" href="rcx3.css" /><!-- RCX3-h1 -->
+<link rel="stylesheet" href="rcx7.css?v=r7_6" /><!-- R7-h1 -->
+<script src="theme.js"></script>
+<script src="rcx-boot.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ============================== SIDEBAR ============================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M3 9h18M8 4v16M8 13h6M8 17h4"/>
+          </svg>
+        </div>
+        <div class="sidebar-brand-text">
+          <strong>BCPRC</strong>
+          <small>BOM Checking Progress</small>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Collapse / expand sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item" data-page="dashboard" data-tip="Dashboard">
+        <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+        <span class="nav-text">Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="mp" data-tip="MP BOM">
+        <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg></span>
+        <span class="nav-text">MP BOM</span>
+      </button>
+      <button class="nav-item" data-page="development" data-tip="Dev BOM">
+        <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 7l7-4 7 4v10l-7 4-7-4z"/></svg></span>
+        <span class="nav-text">Dev BOM</span>
+      </button>
+          <button class="nav-item" data-page="pic" data-tip="Business Mapping">
+        <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12"/><circle cx="19" cy="17" r="2.4"/></svg></span>
+        <span class="nav-text">Business Mapping</span>
+      </button>
+    <button class="nav-item" data-page="rcx3" data-tip="Report Center"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="nav-text">Report Center</span></button><!-- RCX3-h2 -->
+    <button class="nav-item" data-page="personalize" data-tip="Personalize">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>
+      <span class="nav-text">Personalize</span>
+    </button>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="nav-text">LGERC TV<br/>Development</span>
+    </div>
+  </aside>
+  <!-- ============================== MAIN ============================== -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="header-actions">
+        <button class="btn-sync" id="syncBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          Data Sync
+        </button>
+        <div class="user">
+          <div class="avatar">RC</div>
+          <div class="user-text">LGERC TV<br/>Development</div>
+        </div>
+      </div>
+    </header>
+    <main class="page-content">
+      <section id="page-dashboard" class="page"><div class="wrap" id="dashRoot"></div></section>
+      <section id="page-pic" class="page"><div class="wrap" id="picRoot"></div></section>
+      <!-- MP BOM & Dev BOM berbagi halaman yang sama -->
+      <section id="page-work" class="page">
+        <div class="wrap">
+          <div class="card table-card">
+            <div class="table-head">
+              <div class="th-title">
+                <h3 id="title">MP BOM</h3>
+                <small id="siteText">KR Site BOM</small>
+              </div>
+              <div class="table-tools">
+                <div class="search-wrap">
+                  <input id="search" type="text" placeholder="Search model, change no, creator, PIC... (* _)" />
+                  <button id="clearSearch" title="Clear">×</button>
+                </div>
+                <button id="exportBtn" class="btn-icon" title="Export Excel">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                </button>
+                <button id="clearAll" class="btn-ghost">Clear filters</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table id="tbl">
+                <thead><tr id="theadRow"></tr></thead>
+                <tbody id="body"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <div class="rows-count">Rows: <span id="rowsShown">0</span>
+                <span class="rows-per-page">Show <select id="size">
+                  <option>20</option><option selected>50</option><option>100</option>
+                  <option>500</option><option>1000</option><option>3000</option><option>10000</option>
+                </select> / page</span>
+              </div>
+              <div class="pager">
+                <button id="prev">&lsaquo;</button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button id="next">&rsaquo;</button>
+              </div>
+              <div class="records" id="recordsInfo">0 records</div>
+            </div>
+          </div>
+          <footer class="foot-note">
+            <span>Data Source: NPDM</span>
+            <span>Last Data Update: <span id="last">-</span></span>
+          </footer>
+        </div>
+      </section>
+    <section id="page-personalize" class="page"><div class="wrap" id="prefRoot"></div></section>
+      <section id="page-rcx3" class="page"><div class="wrap" id="rcx3Root"></div></section><!-- RCX3-h3 -->
+    </main>
+  </div>
+</div>
+<dialog id="dlg">
+  <div class="dlg-drag" id="dlgDrag" title="Drag to move"></div>
+  <button id="dlgClose" class="dlg-x">&times;</button>
+  <div id="dlgBody"></div>
+</dialog>
+<div id="pop" class="pop"></div>
+<div id="chartTip" class="chart-tip"></div>
+<script src="app.js"></script>
+<script src="dashboard.js?v=r7_6trf"></script>
+<script src="pic.js"></script>
+<script src="sidebar.js"></script>
+<script src="rcx.js"></script>
+<script src="rcx-ui2.js"></script>
+<script src="rcx6-ui.js"></script><!-- RCX6-i3 -->
+<script src="rcx3-ui.js"></script><!-- RCX3-h4 -->
+<script src="rcx3-matrix-ui.js"></script><!-- RCX3M-m2 -->
+<script src="rcx3-heros-ui.js"></script><!-- RCX3H-e3 -->
+<script src="rcx-admin-ui.js"></script><!-- ADM-7 -->
+</body>
+</html>

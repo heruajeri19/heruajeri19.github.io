@@ -77,10 +77,10 @@ const CONTENT = {
     systems: [
       {
         id: 'prism',
-        code: 'PRISM',
+        code: 'VERIBO',
         benefit: 'Verifikasi daftar komponen BOM tiap model secara otomatis sebelum produksi massal.',
         featured: true,
-        title: 'BOM Compose & Crosscheck',
+        title: 'Verified BOM Composer & Crosscheck',
         tagline: 'Ekstraksi part BOM berbasis aturan dan verifikasi terstruktur per model.',
         highlights: ['Compose & Crosscheck', 'Label · Manual · Box · Packing', 'Aturan part number'],
         purpose:
@@ -97,18 +97,18 @@ const CONTENT = {
       },
       {
         id: 'mps',
-        code: 'MPS',
+        code: 'SPECFLOW',
         benefit: 'Alur persetujuan perubahan yang terstruktur, terdokumentasi, dan terpantau.',
         featured: true,
-        title: 'Sistem Approval MPS',
+        title: 'Engineering Spec & Change Approval',
         tagline: 'Persetujuan berlapis dengan jejak audit lengkap dan pengingat otomatis.',
         highlights: ['Approval berlapis', 'Pengingat e-mail', 'Jejak audit lengkap'],
         purpose:
-          'Mengelola alur persetujuan MPS dalam satu platform: approver departemen lebih dulu, lalu final approver. Setiap tindakan wajib disertai catatan dan terekam otomatis agar selalu mudah ditelusuri.',
+          'Mengelola alur persetujuan spesifikasi dan perubahan dalam satu platform: approver departemen lebih dulu, lalu final approver. Setiap tindakan wajib disertai catatan dan terekam otomatis agar selalu mudah ditelusuri.',
         features: [
           'Approver departemen dan final approver; tahap yang sudah disetujui terkunci otomatis',
           'Riwayat aktivitas dan audit log untuk setiap aksi persetujuan',
-          'Fitur reopen MPS yang sudah CLOSED dengan revisi approval baru',
+          'Fitur reopen dokumen yang sudah CLOSED dengan revisi approval baru',
           'Pembaruan file approval massal per P/N tanpa mereset status persetujuan',
           'Pengingat e-mail per PIC lengkap dengan pratinjau sebelum kirim',
           'Daftar tugas tim (To-Do) dan riwayat per PIC dengan ekspor Excel',
@@ -118,10 +118,10 @@ const CONTENT = {
       },
       {
         id: 'bcprc',
-        code: 'BCPRC',
+        code: 'CHECKPULSE',
         benefit: 'Pantau progres pengecekan BOM seluruh tim dalam satu dashboard terpusat.',
         featured: true,
-        title: 'BOM Checking Progress',
+        title: 'Cross-Team BOM Readiness KPI',
         tagline: 'Pemantauan progres cek BOM dan perubahan lintas tim dalam satu layar.',
         highlights: ['Team & Sub Team', 'Sinkronisasi data', 'Dashboard KPI'],
         purpose:
@@ -138,10 +138,10 @@ const CONTENT = {
       },
       {
         id: 'gmate',
-        code: 'GMATE',
+        code: 'PARTGUARD',
         benefit: 'Deteksi dini komponen belum terdaftar sebelum menghambat jadwal produksi.',
         featured: false,
-        title: 'Pemeriksa & Registrasi Item Produksi',
+        title: 'Production Part Validator & Registry',
         tagline: 'Temukan item BOM yang belum terdaftar dan bantu proses registrasinya dengan aman.',
         highlights: ['Deteksi item hilang', 'Registrasi dry-run', 'Auto-sync terjadwal'],
         purpose:
@@ -158,10 +158,10 @@ const CONTENT = {
       },
       {
         id: 'nprms',
-        code: 'NPRMS',
+        code: 'LAUNCHSYNC',
         benefit: 'Satukan jadwal rilis dan rencana produksi dari berbagai sumber secara otomatis.',
         featured: false,
-        title: 'Monitor Rilis & Jadwal Produksi',
+        title: 'NPD Release & Production Schedule',
         tagline: 'Integrasi data rilis, produksi, dan rencana kerja yang diperbarui otomatis setiap hari.',
         highlights: ['Sinkron multi-sumber', 'Auto-sync harian', 'Cek tanggal produksi'],
         purpose:
@@ -177,10 +177,10 @@ const CONTENT = {
       },
       {
         id: 'pone',
-        code: 'P-ONE',
+        code: 'PACKHUB',
         benefit: 'Kelola seluruh proyek, tugas, dan laporan tim packaging dalam satu workspace.',
         featured: false,
-        title: 'Platform Aktivitas Packaging',
+        title: 'Packaging Team Workspace & Reporting',
         tagline: 'Manajemen proyek, task, dan anggota tim dengan ekspor langsung ke Excel & PPTX.',
         highlights: ['Proyek & task', 'Ekspor Excel/PPTX', 'Dua bahasa'],
         purpose:
@@ -196,10 +196,10 @@ const CONTENT = {
       },
       {
         id: 'pckg',
-        code: 'PCKG',
+        code: 'ENGDECK',
         benefit: 'Portal tunggal untuk mengakses dan memantau seluruh sistem engineering.',
         featured: false,
-        title: 'Portal Terpadu Semua Sistem',
+        title: 'Unified Engineering Command Portal',
         tagline: 'Satu pintu masuk untuk membuka seluruh aplikasi lengkap dengan pratinjau langsung.',
         highlights: ['Pratinjau langsung', 'Expand · Tab · Full Screen', 'Role admin/viewer'],
         purpose:
@@ -350,10 +350,10 @@ const CONTENT = {
     systems: [
       {
         id: 'prism',
-        code: 'PRISM',
+        code: 'VERIBO',
         benefit: 'Verifies every model BOM component list automatically before mass production.',
         featured: true,
-        title: 'BOM Compose & Crosscheck',
+        title: 'Verified BOM Composer & Crosscheck',
         tagline: 'Rule-based BOM part extraction and structured verification per model.',
         highlights: ['Compose & Crosscheck', 'Label · Manual · Box · Packing', 'Part number rules'],
         purpose:
@@ -370,18 +370,18 @@ const CONTENT = {
       },
       {
         id: 'mps',
-        code: 'MPS',
+        code: 'SPECFLOW',
         benefit: 'Structured engineering change approvals with full audit trails and reminders.',
         featured: true,
-        title: 'MPS Approval System',
+        title: 'Engineering Spec & Change Approval',
         tagline: 'Multi-tier approvals with complete activity history and automated reminders.',
         highlights: ['Multi-tier approval', 'E-mail reminders', 'Full audit trail'],
         purpose:
-          'Centralizes MPS approvals in one workflow: department approvers review first, followed by final approval. Every action requires a comment and is logged automatically for full traceability.',
+          'Centralizes engineering specification approvals in one workflow: department approvers review first, followed by final approval. Every action requires a comment and is logged automatically for full traceability.',
         features: [
           'Department and final approver stages; approved steps lock automatically',
           'Complete approval activity feed and audit log for every action',
-          'Reopen CLOSED MPS records with tracked approval revisions',
+          'Reopen CLOSED specification records with tracked approval revisions',
           'Bulk approval file updates per P/N without resetting existing approvals',
           'Per-PIC e-mail reminders with preview before sending',
           'Team To-Do and per-PIC history with Excel export',
@@ -391,10 +391,10 @@ const CONTENT = {
       },
       {
         id: 'bcprc',
-        code: 'BCPRC',
+        code: 'CHECKPULSE',
         benefit: 'Tracks BOM verification progress across all engineering teams in one dashboard.',
         featured: true,
-        title: 'BOM Checking Progress',
+        title: 'Cross-Team BOM Readiness KPI',
         tagline: 'Cross-team BOM and change checking visibility on a single unified screen.',
         highlights: ['Team & Sub Team', 'Data sync engine', 'KPI Dashboard'],
         purpose:
@@ -411,10 +411,10 @@ const CONTENT = {
       },
       {
         id: 'gmate',
-        code: 'GMATE',
+        code: 'PARTGUARD',
         benefit: 'Catches unregistered production items early before they delay manufacturing.',
         featured: false,
-        title: 'Production Item Checker & Registration',
+        title: 'Production Part Validator & Registry',
         tagline: 'Detects missing BOM items and streamlines safe registration with dry-run mode.',
         highlights: ['Missing item detection', 'Dry-run registration', 'Scheduled auto-sync'],
         purpose:
@@ -431,10 +431,10 @@ const CONTENT = {
       },
       {
         id: 'nprms',
-        code: 'NPRMS',
+        code: 'LAUNCHSYNC',
         benefit: 'Consolidates release schedules and production plans from multiple sources automatically.',
         featured: false,
-        title: 'Release & Production Schedule Monitor',
+        title: 'NPD Release & Production Schedule',
         tagline: 'Unifies release, production, and planning data with daily automated refresh.',
         highlights: ['Multi-source sync', 'Daily auto-sync', 'Production date checks'],
         purpose:
@@ -450,10 +450,10 @@ const CONTENT = {
       },
       {
         id: 'pone',
-        code: 'P-ONE',
+        code: 'PACKHUB',
         benefit: 'Centralizes all packaging team projects, tasks, and automated reports in one workspace.',
         featured: false,
-        title: 'Packaging Activity Platform',
+        title: 'Packaging Team Workspace & Reporting',
         tagline: 'Projects, tasks, and team collaboration with one-click Excel & PPTX exports.',
         highlights: ['Projects & tasks', 'Excel/PPTX export', 'Bilingual UI'],
         purpose:
@@ -469,10 +469,10 @@ const CONTENT = {
       },
       {
         id: 'pckg',
-        code: 'PCKG',
+        code: 'ENGDECK',
         benefit: 'Single unified portal to launch and monitor every engineering system.',
         featured: false,
-        title: 'Unified Engineering Portal',
+        title: 'Unified Engineering Command Portal',
         tagline: 'One gateway to access all internal systems with live previews and status monitoring.',
         highlights: ['Live preview', 'Expand · Tab · Full Screen', 'Admin/viewer roles'],
         purpose:

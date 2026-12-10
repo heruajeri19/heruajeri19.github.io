@@ -442,6 +442,15 @@ async function attachLive(appEl, s, fsBtn, ui) {
 
   iframe.addEventListener('load', () => disc.finish());
 
+  const isExternal = /^https?:\/\//i.test(baseUrl);
+  if (!isExternal) {
+    // Static live demo di domain sendiri (0ms wakeup, tanpa SnapDeploy!)
+    disc.setPct(82, activeLang === 'en' ? 'Opening live system...' : 'Membuka sistem live...');
+    iframe.src = url;
+    setTimeout(() => disc.finish(), 5000);
+    return;
+  }
+
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 35000);

@@ -26,15 +26,13 @@ export const DEFAULTS = {
   accent: '', // kosong = warna bawaan tema; isi #rrggbb untuk menimpa
 };
 
-/* URL publik opsional untuk 5 sistem asli (jika sudah di-deploy ke Render/Koyeb/VPS HTTPS).
-   Jika kosong, saat lokal tetap otomatis tersambung ke localhost:4101-4105,
-   dan di GitHub Pages menampilkan preview interaktif sintetis. */
+/* URL static live demo 5 sistem (host langsung di GitHub Pages /demos/ — 24/7 aktif, 0ms wakeup, tanpa SnapDeploy!) */
 export const LIVE_SYSTEM_URLS = {
-  prism: 'https://systems-demo-14ed6.containers.snapdeploy.app/prism/',
-  mps: 'https://systems-demo-14ed6.containers.snapdeploy.app/mps/',
-  bcprc: 'https://systems-demo-14ed6.containers.snapdeploy.app/bcprc/',
-  pckg: 'https://systems-demo-14ed6.containers.snapdeploy.app/pckg/',
-  pone: 'https://systems-demo-14ed6.containers.snapdeploy.app/pone/',
+  prism: 'demos/veribo/',
+  mps: 'demos/specflow/',
+  bcprc: 'demos/checkpulse/',
+  pckg: 'demos/engdeck/',
+  pone: 'demos/packhub/',
 };
 
 /* Konfigurasi Supabase untuk menyimpan perubahan /admin ke publik.

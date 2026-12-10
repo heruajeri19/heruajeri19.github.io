@@ -15,11 +15,7 @@ let activeSection = null;
 let systemsView = 'finder'; // 'finder' | 'grid'
 let selectedSystemId = 'prism';
 
-// Auto-wake SnapDeploy di background
-(() => {
-  const u = Object.values(LIVE_SYSTEM_URLS).find(Boolean);
-  if (u) fetch(`${new URL(u).origin}/health`, { mode: 'no-cors' }).catch(() => {});
-})();
+// Static live demos di /demos/ tidak butuh auto-wake server eksternal
 
 const LABELS = {
   id: {
@@ -395,16 +391,22 @@ async function openSystemModal(s) {
 
     iframe.addEventListener('load', () => disc.finish());
     sysModal.showModal();
-    try {
-      const hr = await fetch(`${new URL(liveUrl).origin}/health`);
-      if (!hr.ok) throw new Error('offline');
-      disc.setPct(82, lang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
+    if (!/^https?:\/\//i.test(liveUrl)) {
+      disc.setPct(82, lang === 'en' ? 'Opening live system...' : 'Membuka sistem live...');
       iframe.src = liveUrl;
-      setTimeout(() => disc.finish(), 8500);
-    } catch {
-      disc.abort();
-      live = false;
-      apply();
+      setTimeout(() => disc.finish(), 5000);
+    } else {
+      try {
+        const hr = await fetch(`${new URL(liveUrl).origin}/health`);
+        if (!hr.ok) throw new Error('offline');
+        disc.setPct(82, lang === 'en' ? 'Opening application...' : 'Membuka aplikasi...');
+        iframe.src = liveUrl;
+        setTimeout(() => disc.finish(), 8500);
+      } catch {
+        disc.abort();
+        live = false;
+        apply();
+      }
     }
   } else {
     // Sistem non-live (GMATE / NPRMS): tetap tampilkan animasi disk masuk sebelum layar mockup

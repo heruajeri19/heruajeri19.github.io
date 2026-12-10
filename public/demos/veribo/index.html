@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../mock-api.js" data-app="veribo"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERIBO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="methods.css" />
+  <link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-text"><div class="brand-title">PRISM</div><div class="brand-subtitle">Compose Tracking &amp; Crosscheck</div></div>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" title="Collapse sidebar">
+          <svg class="svg-ic sidebar-toggle-ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="#" data-view="dashboard" title="Dashboard"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="nav-label">Dashboard</span></a>
+      </nav>
+      <div class="nav-section-title">TEAMS</div>
+      <nav class="nav">
+        <a class="nav-item" href="#" data-view="crosscheck" data-role="LABEL" title="Label"><span class="nav-icon nav-icon-team"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M12.6 2.7 20 10.1a2 2 0 0 1 0 2.8l-7 7a2 2 0 0 1-2.8 0L2.7 12.4a2 2 0 0 1-.6-1.4V4a1 1 0 0 1 1-1h7.1c.5 0 1 .2 1.4.6Z"/><circle cx="7" cy="7" r="1.3"/></svg></span><span class="nav-label">Label</span></a>
+        <a class="nav-item" href="#" data-view="crosscheck" data-role="MANUAL" title="Manual"><span class="nav-icon nav-icon-team"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span class="nav-label">Manual</span></a>
+        <a class="nav-item" href="#" data-view="crosscheck" data-role="BOXPACK" title="Box &amp; Packing"><span class="nav-icon nav-icon-team"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span class="nav-label">Box &amp; Packing</span></a>
+      </nav>
+      <div class="nav-section-title">RECORDS</div>
+      <nav class="nav">
+        <a class="nav-item" href="#" data-view="history" title="Record History"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></span><span class="nav-label">Record History</span></a>
+      </nav>
+      <div class="nav-section-title">TOOLS</div>
+      <nav class="nav">
+        <a class="nav-item" href="#" data-view="rule" title="Rule"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 6l1.3 1.3L7.5 5"/><path d="M4 12l1.3 1.3L7.5 11"/><path d="M4 18l1.3 1.3L7.5 16"/><path d="M10 6h10M10 12h10M10 18h10"/></svg></span><span class="nav-label">Rule</span></a>
+        <a class="nav-item" href="#" data-action="pic" title="PIC &amp; Region"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.7-5 5.5-5s5.5 2 5.5 5"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15 14.4c2.2.2 4 1.9 4 4.1"/></svg></span><span class="nav-label">PIC &amp; Region</span></a>
+        <a class="nav-item" href="#" data-view="npdmval" data-label="NPDM Validation Rule" title="NPDM Validation Rule"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-label">NPDM Validation Rule</span></a>
+        </nav>
+      <div class="nav-section-title nav-admin-title">ADMIN</div>
+      <nav class="nav nav-admin">
+        <a class="nav-item perm-sync-v" href="#" data-action="sync" title="Sync"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span class="nav-label">Sync</span></a>
+        <a class="nav-item perm-fb" href="#" data-view="feedback" title="Feedback"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></span><span class="nav-label">Feedback</span></a>
+        <a class="nav-item admin-only" href="#" data-view="settings" title="Settings"><span class="nav-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="nav-label">Settings</span></a>
+      </nav>
+      <div class="db-indicator" id="dbIndicator"><span class="dot" id="dbDot"></span><span class="nav-label" id="dbText">checking...</span></div>
+      <div class="sync-indicator" id="syncIndicator"><span><svg class="svg-ic" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span class="nav-label" id="lastSyncText">Last sync: &ndash;</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <div class="stsw" id="stageSwitch" role="group" aria-label="Stage" hidden>
+            <button type="button" class="stsw-seg" data-sstage="compose"><span class="stsw-t">Compose</span><span class="stsw-d"></span></button>
+            <button type="button" class="stsw-seg" data-sstage="crosscheck"><span class="stsw-t">Crosscheck</span><span class="stsw-d"></span></button>
+          </div>
+        <div class="topbar-right">
+          <button class="icon-btn" id="helpBtn" type="button" title="Help &amp; Guides">
+            <svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.3 1.9-2.3 3.4"/><circle cx="12" cy="16.8" r="0.4" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="icon-btn" id="bellBtn" title="Notifications">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+            <span class="badge-count" id="bellCount" data-zero="true">0</span>
+          </button>
+          <button class="icon-btn" id="chatBtn" title="Send feedback">
+            <svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>
+          </button>
+          <div class="profile identity-pending" id="profileBox" title="Reading your identity from your AX Studio session&hellip;"><span class="profile-text"><span class="profile-name" id="profileName">Signing in&hellip;</span><span class="profile-team" id="profileTeam"></span></span><span class="avatar" id="profileAvatar">&middot;&middot;</span><span class="chevron">&#9662;</span></div>
+          <div class="pf-menu" id="profileMenu" hidden>
+            <div class="pf-head"><div class="pf-name" id="pfName"></div><div class="pf-sub" id="pfSso"></div><div class="pf-tags"><span class="pf-tag team" id="pfTeam"></span><span class="pf-tag role" id="pfRole"></span></div></div>
+            <button class="pf-item" id="pfMyRecords">My records</button>
+            <button class="pf-item" id="pfFeedback">Send feedback</button>
+            <button class="pf-item admin-only" id="pfSettings">Settings</button>
+          </div>
+        </div>
+        <div class="notif-dropdown" id="notifDropdown" hidden><div class="notif-head">Notifications</div><div id="notifList"></div></div>
+      </header>
+        <section class="view" id="view-dashboard">
+          <div class="dp-head">
+            <div class="stsw" id="dpStage" role="group" aria-label="Stage">
+              <button type="button" class="stsw-seg" data-dpstage="ALL"><span class="stsw-t">All</span><span class="stsw-d"></span></button>
+              <button type="button" class="stsw-seg" data-dpstage="compose"><span class="stsw-t">Compose</span><span class="stsw-d"></span></button>
+              <button type="button" class="stsw-seg" data-dpstage="crosscheck"><span class="stsw-t">Crosscheck</span><span class="stsw-d"></span></button>
+            </div>
+            <div class="dp-pills" id="dpTeams" role="group" aria-label="Team"></div>
+            <span class="dash-updated" id="dashUpdated"></span>
+            <label class="dash-mine"><span>Show only mine</span><span class="switch"><input type="checkbox" id="dashMine"><span class="knob"></span></span></label>
+            <button class="btn-light" id="dashRefresh" type="button">&#8635; Refresh</button>
+          </div>
+          <div class="dp-sub" id="dpSub"></div>
+          <div class="panel dp-card">
+            <div class="panel-head"><h3>Open work by stage</h3><span class="dash-hint" id="dpStageHint">open = pending + delayed</span></div>
+            <div class="dp-stages" id="dpStages"></div>
+          </div>
+          <div class="panel dp-card dp-week">
+            <div class="panel-head"><h3>This week</h3><span class="dash-hint" id="dpWeekHint"></span></div>
+            <div class="dp-kpis" id="dpKpis"></div>
+          </div>
+          <div class="dp-row dp-r2">
+            <div class="panel">
+              <div class="panel-head"><h3 id="dpTrendTitle">Open work over time</h3></div>
+              <div id="dpTrend"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>By team</h3><span class="dash-hint">this week</span></div>
+              <div id="dpTeamRows"></div>
+              <div class="panel-head dp-wait-head"><h3>Waiting for judgement</h3><span class="dash-hint">Automation done, Manual not done</span></div>
+              <div id="dpWait"></div>
+            </div>
+          </div>
+          <div class="panel dp-card">
+            <div class="panel-head"><h3>Workload by PIC</h3><span class="dash-hint">open models &middot; a model with two PICs counts for both</span></div>
+            <div id="dpPic"></div>
+          </div>
+          <div class="panel dp-card" id="dpListCard">
+            <div class="panel-head"><h3><span id="dpListTitle">Delayed models</span> <span class="filter-tag" id="dpListCnt">0</span> <span id="dpListChip"></span></h3><span class="dash-hint">Click a row or a team tag to open it</span></div>
+            <div id="dpList"></div>
+          </div>
+          <div class="panel dp-card admin-only">
+            <div class="panel-head"><h3>Setup gaps</h3><span class="dash-hint">Admin only</span></div>
+            <div id="dashGaps"></div>
+          </div>
+        </section>
+      <section class="view" id="view-crosscheck" hidden>
+        <div class="stage-tabs">
+          <button class="stage-tab" data-stage="stage1">Compose</button>
+          <button class="stage-tab active" data-stage="stage2">Crosscheck</button>
+        </div>
+        <section class="stage-panel" id="stagePanel">
+          <div class="kpi-row">
+            <div class="kpi-card kpi-blue"   data-filter="all"><div class="kpi-glyph">&#9781;</div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Models</div></div>
+            <div class="kpi-card kpi-green"  data-filter="ok"><div class="kpi-glyph">&#10003;</div><div class="kpi-value" id="kpiOk">0</div><div class="kpi-label">OK</div></div>
+            <div class="kpi-card kpi-red"    data-filter="ng"><div class="kpi-glyph"><svg class="kpi-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2l-5.6 5.6M9.2 9.2l5.6 5.6"/></svg></div><div class="kpi-value" id="kpiNg">0</div><div class="kpi-label">NG</div></div>
+            <div class="kpi-card kpi-grey"   data-filter="pending"><div class="kpi-glyph"><svg class="kpi-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></div><div class="kpi-value" id="kpiPending">0</div><div class="kpi-label">Pending</div></div>
+            <div class="kpi-card kpi-yellow" data-filter="delayed"><div class="kpi-glyph">&#9888;</div><div class="kpi-value" id="kpiDelayed">0</div><div class="kpi-label">Delayed</div></div>
+          </div>
+          <div class="panels">
+            <div class="panel panel-left">
+              <div class="panel-head">
+                <h3>Model List <span class="filter-tag" id="filterTag" hidden></span></h3>
+                <button class="btn-dark" id="exportBtn">&#8615; Export to Excel</button>
+              </div>
+              <div class="panel-search">
+                <span class="search-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span>
+                <input type="text" id="listSearch" placeholder="Search... (* and _ wildcards supported)" style="flex:1;border:1px solid #e3e5ea;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;" />
+                <button class="btn-clear-all" id="clearAllBtn">Clear All Filters</button>
+              </div>
+              <div class="model-scroll">
+                <table class="model-table">
+                  <thead><tr>
+                    <th><span class="th-in">Model Suffix <span class="th-ic" data-fic="suffix"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                    <th><span class="th-in">Buyer <span class="th-ic" data-fic="buyer">&#9662;</span></span></th>
+                    <th><span class="th-in"><span id="modelPicColLabel">PIC</span> <span class="th-ic" data-fic="pic">&#9662;</span></span></th>
+                    <th><span class="th-in">Due Date <span class="th-ic" data-fic="due"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg></span></span></th>
+                    <th><span class="th-in">Status <span class="th-ic" data-fic="status">&#9662;</span></span></th>
+                  </tr></thead>
+                  <tbody id="modelTableBody"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span class="pg-info" id="pgInfo">Showing 0 of 0 entries</span>
+                <div class="pg-controls">
+                  <button class="pg-nav" id="pgPrev" title="Previous">&#8249;</button>
+                  <span class="pg-pagelabel" id="pgPages">Page 1 of 1</span>
+                  <button class="pg-nav" id="pgNext" title="Next">&#8250;</button>
+                  <select class="pg-select" id="pgSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
+                  <span class="pg-perpage">/ page</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel-split" id="panelSplit" title="Drag to resize"></div>
+            <div class="panel panel-right">
+              <div class="panel-head"><h3>Part Number Information</h3>
+                <span style="display:inline-flex;gap:8px;"><button class="btn-light" id="refreshApprovalBtn" title="Re-check this model's approval (_B) status in NPDM" hidden>&#8635; Refresh approval</button><button class="btn-light" id="syncModelBtn" title="Re-pull just this model's BOM from NPDM">&#8635; Pull latest BOM</button></span>
+              </div>
+              <div class="overall-row">
+                <div class="overall-banner ng" id="overallBanner"><span class="banner-icon"></span><span id="overallText">Overall Result: NG</span></div>
+                <span class="mm-caution-icon" id="mmCautionIcon" hidden title=""></span>
+              </div>
+              <div class="meta-line" id="metaLine"></div>
+              <div class="bp-bar" id="bpBar" hidden>
+                <div class="bp-pills">
+                  <button class="bp-pill" type="button" data-bppill="BOX">Box</button>
+                  <button class="bp-pill" type="button" data-bppill="PACKING">Packing</button>
+                </div>
+                <span class="bp-divider" id="bpSharedDiv" hidden></span>
+                <button class="bp-shared-btn" id="bpSharedBtn" type="button" hidden>
+                  <svg class="bp-shared-ic" viewBox="0 0 24 24"><path d="M7 7h12l-3-3"/><path d="M17 17H5l3 3"/></svg>
+                  Shared
+                  <span class="bp-shared-badge" id="bpSharedBadge"><span id="bpSharedCnt">0</span><span id="bpSharedIcon"></span></span>
+                </button>
+              </div>
+              <div class="bp-shared" id="bpSharedBox" hidden></div>
+              <div class="part-scroll">
+                <table class="part-table">
+                  <thead><tr><th>Item</th><th>Location</th><th>Part Number</th><th>Qty</th><th>UIT</th><th>Supply Type</th><th>Result</th><th>Remarks</th></tr></thead>
+                  <tbody id="partTableBody"></tbody>
+                </table>
+              </div>
+              <div class="panel-foot">
+                <span class="stamp" id="lastChecked">Last checked: &ndash;</span>
+                <div class="foot-actions"><button class="btn-light" id="revalidateBtn">&#8635; Re-validate</button><button class="btn-dark" id="recordBtn">&#10003; Record</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section class="view" id="view-history" hidden>
+        <div class="stage-panel">
+          <div class="panel-head" style="margin-bottom:12px;"><h3>Record History</h3>
+            <button class="btn-dark" id="histExportBtn">&#8615; Export to Excel</button>
+          </div>
+          <div class="hist-tabs">
+            <button class="hist-tab active" data-histtab="crosscheck">Crosscheck</button>
+            <button class="hist-tab" data-histtab="compose">Compose</button>
+          </div>
+          <div class="hist-cat-pills" id="histCatPills">
+            <button class="hist-cat-pill active" data-cat="ALL">All</button>
+            <button class="hist-cat-pill" data-cat="LABEL">Label</button>
+            <button class="hist-cat-pill" data-cat="MANUAL">Manual</button>
+            <button class="hist-cat-pill" data-cat="BOX">Box</button>
+            <button class="hist-cat-pill" data-cat="PACKING">Packing</button>
+          </div>
+          <div class="history-hint">Every Record is a timestamped snapshot. Use the tabs, category pills, and column filters to narrow down. Click a row to view the frozen part numbers. Newest first.</div>
+          <div class="panel-search" style="margin-bottom:12px;">
+            <span class="search-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span>
+            <input type="text" id="historySearch" placeholder="Search model, PIC, result... (* and _ wildcards supported)" style="flex:1;border:1px solid #e3e5ea;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;" />
+            <button class="btn-clear-all" id="histClearBtn">Clear Filters</button>
+          </div>
+          <div class="model-scroll" style="max-height:520px;">
+            <table class="model-table">
+              <thead><tr id="histHeadRow">
+                <th><span class="pm-th-in">Model Suffix <span class="pm-th-ic" data-hfic="model_suffix"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                <th><span class="pm-th-in">Buyer <span class="pm-th-ic" data-hfic="buyer_suffix"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                <th><span class="pm-th-in">Category <span class="pm-th-ic" data-hfic="category"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                <th><span class="pm-th-in"><span id="histPicColLabel">Crosscheck PIC</span> <span class="pm-th-ic" data-hfic="crosscheck_pic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                <th><span class="pm-th-in">Overall Result <span class="pm-th-ic" data-hfic="overall_result"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                <th><span class="pm-th-in">Recorded By <span class="pm-th-ic" data-hfic="recorded_by"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th>
+                <th><span class="pm-th-in">Recorded At <span class="pm-th-ic" data-hfic="recorded_at"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg></span></span></th>
+              </tr></thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="pg-info" id="hpgInfo">Showing 0 of 0 entries</span>
+            <div class="pg-controls">
+              <button class="pg-nav" id="hpgPrev" title="Previous">&#8249;</button>
+              <span class="pg-pagelabel" id="hpgPages">Page 1 of 1</span>
+              <button class="pg-nav" id="hpgNext" title="Next">&#8250;</button>
+              <select class="pg-select" id="hpgSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="300">300</option><option value="500">500</option></select>
+              <span class="pg-perpage">/ page</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- RULE -->
+      <section class="view" id="view-rule" hidden>
+        <div class="lock-banner" id="ruleLockBanner"></div>
+        <div class="rule-tabs">
+          <button class="rule-tab" data-ruletab="master">Master</button>
+          <button class="rule-tab active" data-ruletab="part">Part Number</button>
+          <button class="rule-tab" data-ruletab="supply">Supply Type</button>
+          <button class="rule-tab" data-ruletab="modelmaster">Model Master</button>
+            <button class="rule-tab" data-ruletab="autona">Automation</button>
+          <button class="rule-tab" data-ruletab="jcat">Category</button>
+        </div>
+        <div class="rule-panel" id="rulePanelMaster" hidden>
+          <div class="master-subtabs">
+            <button class="master-subtab active" data-mastersub="role">Role</button>
+            <button class="master-subtab" data-mastersub="group">Group Name</button>
+          </div>
+          <div id="masterRolePanel">
+            <div class="rule-card" id="mrCard">
+              <div class="rule-card-head">
+                <h3>Add a Role Rule</h3>
+                <div class="rule-card-actions">
+                  <button class="btn-light" id="mrCancelBtn" hidden>Cancel</button>
+                  <button class="btn-light" id="mrBulkBtn">&#8615; Bulk Import</button>
+                  <button class="btn-dark" id="mrAddBtn">+ Add Rule</button>
+                </div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label>Role</label><select id="mrRole"></select></div>
+                <div class="rule-field"><label>Part No<span class="req">*</span></label><input id="mrPart" placeholder="AGX*" /></div>
+                <div class="rule-field"><label>Part Desc/Spec</label><input id="mrDesc" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Part Desc Exc</label><input id="mrDescExc" placeholder="*LCM*" /></div>
+                <div class="rule-field"><label>Parent Part No</label><input id="mrParent" placeholder="AAA*" /></div>
+                <div class="rule-field"><label>Parent Desc/Spec</label><input id="mrParentDesc" placeholder="*Zero Connect Box*" /></div>
+                <div class="rule-field narrow"><label>Level</label><input id="mrLevel" placeholder="1" /></div>
+                <div class="rule-field"><label>Model</label><input id="mrModel" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Model Exc</label><input id="mrModelExc" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Suffix</label><input id="mrSuffix" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Suffix Exc</label><input id="mrSuffixExc" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Remark<span class="req">*</span></label><input id="mrRemark" placeholder="Why this rule exists" /></div>
+              </div>
+            </div>
+            <div class="rule-list">
+              <div class="panel-head"><h3>All Role Rules <span class="filter-tag" id="mrCountTag">0</span><button class="rt-clear" id="mrRtClear" hidden>Clear sort &amp; filters</button></h3><button class="show-inactive-toggle" id="mrShowInactiveBtn">Show inactive</button></div>
+              <div class="panel-search" style="margin-bottom:10px;">
+                <span class="search-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span>
+                <input type="text" id="mrSearch" placeholder="Search... (* and _ wildcards supported)" style="flex:1;border:1px solid #e3e5ea;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;" />
+              </div>
+              <div class="rule-scroll" style="overflow-x:auto;">
+                <table class="rule-table" id="mrTable">
+                  <thead><tr><th>Role</th><th>Part No</th><th>Part Desc</th><th>Part Desc Exc</th><th>Parent</th><th>Parent Desc</th><th>Level</th><th>Model</th><th>Model Exc</th><th>Suffix</th><th>Suffix Exc</th><th>Remark</th><th>Edited By</th><th>Edited At</th><th>Actions</th></tr></thead>
+                  <tbody id="mrBody"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span class="pg-info" id="mrpgInfo">Showing 0 of 0 entries</span>
+                <div class="pg-controls">
+                  <button class="pg-nav" id="mrpgPrev">&#8249;</button><span class="pg-pagelabel" id="mrpgPages">Page 1 of 1</span><button class="pg-nav" id="mrpgNext">&#8250;</button>
+                  <select class="pg-select" id="mrpgSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="300">300</option><option value="500">500</option></select><span class="pg-perpage">/ page</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="masterGroupPanel" hidden>
+            <div class="rule-card" id="mgCard">
+              <div class="rule-card-head">
+                <h3>Add a Group Name Rule</h3>
+                <div class="rule-card-actions">
+                  <button class="btn-light" id="mgCancelBtn" hidden>Cancel</button>
+                  <button class="btn-light" id="mgBulkBtn">&#8615; Bulk Import</button>
+                  <button class="btn-dark" id="mgAddBtn">+ Add Rule</button>
+                </div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label>Role</label><select id="mgRole"></select></div>
+                <div class="rule-field"><label>Group Name<span class="req">*</span></label><input id="mgGroup" list="mgGroupList" placeholder="ID Label" /><datalist id="mgGroupList"></datalist></div>
+                <div class="rule-field"><label>Part No<span class="req">*</span></label><input id="mgPart" placeholder="MEZ*" /></div>
+                <div class="rule-field"><label>Part Desc/Spec</label><input id="mgDesc" placeholder="*ID LABEL*" /></div>
+                <div class="rule-field"><label>Part Desc Exc</label><input id="mgDescExc" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Parent Part No</label><input id="mgParent" placeholder="AAA*" /></div>
+                <div class="rule-field"><label>Parent Desc/Spec</label><input id="mgParentDesc" placeholder="(opt)" /></div>
+                <div class="rule-field narrow"><label>Level</label><input id="mgLevel" placeholder="1" /></div>
+                <div class="rule-field"><label>Model</label><input id="mgModel" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Model Exc</label><input id="mgModelExc" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Suffix</label><input id="mgSuffix" placeholder="(opt)" /></div>
+                <div class="rule-field"><label>Suffix Exc</label><input id="mgSuffixExc" placeholder="(opt)" /></div>
+                <div class="rule-field" id="mgSharedField" hidden><label>Shared Key</label><input id="mgShared" placeholder="e.g. CUSHION" title="Give a Box rule and a Packing rule the same key to compare their technical specs in the Shared table." /></div>
+                <div class="rule-field"><label>Remark<span class="req">*</span></label><input id="mgRemark" placeholder="Why this rule exists" /></div>
+              </div>
+            </div>
+            <div class="rule-list">
+              <div class="panel-head"><h3>All Group Name Rules <span class="filter-tag" id="mgCountTag">0</span><button class="rt-clear" id="mgRtClear" hidden>Clear sort &amp; filters</button></h3><button class="show-inactive-toggle" id="mgShowInactiveBtn">Show inactive</button></div>
+              <div class="panel-search" style="margin-bottom:10px;">
+                <span class="search-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span>
+                <input type="text" id="mgSearch" placeholder="Search... (* and _ wildcards supported)" style="flex:1;border:1px solid #e3e5ea;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;" />
+              </div>
+              <div class="rule-scroll" style="overflow-x:auto;">
+                <table class="rule-table" id="mgTable">
+                  <thead><tr><th>Role</th><th>Group Name</th><th>Part No</th><th>Part Desc</th><th>Part Desc Exc</th><th>Parent</th><th>Parent Desc</th><th>Level</th><th>Model</th><th>Model Exc</th><th>Suffix</th><th>Suffix Exc</th><th>Remark</th><th>Edited By</th><th>Edited At</th><th>Actions</th></tr></thead>
+                  <tbody id="mgBody"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span class="pg-info" id="mgpgInfo">Showing 0 of 0 entries</span>
+                <div class="pg-controls">
+                  <button class="pg-nav" id="mgpgPrev">&#8249;</button><span class="pg-pagelabel" id="mgpgPages">Page 1 of 1</span><button class="pg-nav" id="mgpgNext">&#8250;</button>
+                  <select class="pg-select" id="mgpgSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="300">300</option><option value="500">500</option></select><span class="pg-perpage">/ page</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rule-panel" id="rulePanelSupply" hidden>
+          <div class="rule-card" id="sfCard">
+            <div class="rule-card-head">
+              <h3>Add a Supply Type Rule</h3>
+              <div class="rule-card-actions">
+                <button class="btn-light" id="sfCancelBtn" hidden>Cancel</button>
+                <button class="btn-light" id="sfBulkBtn">&#8615; Bulk Import</button>
+                <button class="btn-dark" id="sfAddBtn">+ Add Rule</button>
+              </div>
+            </div>
+            <div class="rule-row">
+              <div class="rule-field"><label>Role</label><input id="sfRoleShow" class="locked-field" placeholder="(from Group Name)" readonly title="Filled in automatically from the Group Name you pick." /></div>
+              <div class="rule-field"><label>Group Name<span class="req">*</span></label><input id="sfGroup" list="sfGroupList" placeholder="ID Label" autocomplete="off" /><datalist id="sfGroupList"></datalist></div>
+              <div class="rule-field"><label>Part No</label><input id="sfPart" placeholder="MEZ*" /></div>
+              <div class="rule-field"><label>Part No Exc</label><input id="sfPartExc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Parent Part No</label><input id="sfParent" placeholder="AAA* or 1LV" /></div>
+              <div class="rule-field narrow"><label>Level</label><input id="sfLevel" placeholder="1" /></div>
+              <div class="rule-field"><label>Description</label><input id="sfDesc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Desc Exc</label><input id="sfDescExc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Parent Desc</label><input id="sfParentDesc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Specification</label><input id="sfSpec" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Model</label><input id="sfModel" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Model Exc</label><input id="sfModelExc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Suffix</label><input id="sfSuffix" placeholder="*H" /></div>
+              <div class="rule-field"><label>Suffix Exc</label><input id="sfSuffixExc" placeholder="(opt)" /></div>
+              <div class="rule-field result-field"><label>Result (UIT)<span class="req">*</span></label><input id="sfUit" placeholder="G" /></div>
+              <div class="rule-field result-field"><label>Result (SUPPLY)<span class="req">*</span></label><input id="sfSupply" placeholder="Assembly Pull" /></div>
+              <div class="rule-field"><label>Remark</label><input id="sfRemark" placeholder="(opt)" /></div>
+            </div>
+          </div>
+          <div class="rule-list">
+            <div class="panel-head"><h3>All Supply Type Rules <span class="filter-tag" id="sfCountTag">0</span><button class="rt-clear" id="sfRtClear" hidden>Clear sort &amp; filters</button></h3><button class="show-inactive-toggle" id="sfShowInactiveBtn">Show inactive</button></div>
+            <div class="panel-search" style="margin-bottom:10px;">
+              <span class="search-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span>
+              <input type="text" id="sfSearch" placeholder="Search rules... (* and _ wildcards supported)" style="flex:1;border:1px solid #e3e5ea;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;" />
+            </div>
+            <div class="rule-scroll" style="overflow-x:auto;">
+              <table class="rule-table" id="sfTable">
+                <thead><tr>
+                  <th>Role</th><th>Group Name</th><th>Part No</th><th>Part No Exc</th><th>Parent Part No</th><th>Level</th><th>Description</th><th>Desc Exc</th><th>Parent Desc</th><th>Specification</th><th>Model</th><th>Model Exc</th><th>Suffix</th><th>Suffix Exc</th><th class="supply-result-col">Result (UIT)</th><th class="supply-result-col">Result (SUPPLY)</th><th>Remark</th><th>Edited By</th><th>Edited At</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="sfBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span class="pg-info" id="sfpgInfo">Showing 0 of 0 entries</span>
+              <div class="pg-controls">
+                <button class="pg-nav" id="sfpgPrev" title="Previous">&#8249;</button>
+                <span class="pg-pagelabel" id="sfpgPages">Page 1 of 1</span>
+                <button class="pg-nav" id="sfpgNext" title="Next">&#8250;</button>
+                <select class="pg-select" id="sfpgSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="300">300</option><option value="500">500</option></select>
+                <span class="pg-perpage">/ page</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rule-panel" id="rulePanelPart">
+          <div class="rule-card" id="rfCard">
+            <div class="rule-card-head">
+              <h3>Add a Rule</h3>
+              <div class="rule-card-actions">
+                <button class="btn-light" id="rfCancelBtn" hidden>Cancel</button>
+                <button class="btn-light" id="bulkOpenBtn">&#8615; Bulk Import</button>
+                <button class="btn-dark" id="rfAddBtn">+ Add Rule</button>
+              </div>
+            </div>
+            <div class="rule-row">
+              <div class="rule-field"><label>Role</label><input id="rfRoleShow" class="locked-field" placeholder="(from Group Name)" readonly title="Filled in automatically from the Group Name you pick." /></div>
+              <div class="rule-field"><label>Group Name<span class="req">*</span></label><input id="rfGroup" list="rfGroupList" placeholder="Search group..." autocomplete="off" /><datalist id="rfGroupList"></datalist></div>
+              <div class="rule-field"><label>Part No<span class="req">*</span></label><input id="rfPart" placeholder="MEZ00897016" /></div>
+              <div class="rule-field"><label>Parent Part No<span class="req">*</span></label><input id="rfParent" placeholder="AAA* or 1LV" /></div>
+              <div class="rule-field narrow"><label>Qty<span class="req">*</span></label><input id="rfQty" placeholder="1" /></div>
+              <div class="rule-field"><label>Part Desc/Spec</label><input id="rfDesc" placeholder="*ID LABEL*" /></div>
+              <div class="rule-field"><label>Part Desc Exc</label><input id="rfDescExc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Region</label><input id="rfRegion" list="rfRegionList" placeholder="Search region..." autocomplete="off" /><datalist id="rfRegionList"></datalist></div>
+              <div class="rule-field"><label>Inch</label><input id="rfInch" placeholder="43 or 50-55" /></div>
+              <div class="rule-field"><label>Inch Exc</label><input id="rfInchExc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Model Name</label><input id="rfModel" placeholder="__NU85*" /></div>
+              <div class="rule-field"><label>Model Exc</label><input id="rfModelExc" placeholder="(opt)" /></div>
+              <div class="rule-field"><label>Suffix</label><input id="rfSuffix" placeholder="_DK*" /></div>
+              <div class="rule-field"><label>Suffix Exc</label><input id="rfSuffixExc" placeholder="*X" /></div>
+              <div class="rule-field"><label>Remark<span class="req">*</span></label><input id="rfRemark" placeholder="Why this rule exists" /></div>
+              <div class="rule-field"><label>Effective From</label><input id="rfEffective" type="date" /></div>
+            </div>
+          </div>
+          <div class="rule-list">
+            <div class="panel-head"><h3>All Rules <span class="filter-tag" id="ruleCountTag">0</span><button class="rt-clear" id="rfRtClear" hidden>Clear sort &amp; filters</button></h3><button class="show-inactive-toggle" id="rfShowInactiveBtn">Show inactive</button></div>
+            <div class="panel-search" style="margin-bottom:10px;">
+              <span class="search-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span>
+              <input type="text" id="ruleSearch" placeholder="Search rules... (* and _ wildcards supported)" style="flex:1;border:1px solid #e3e5ea;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;" />
+            </div>
+            <div class="rule-scroll" style="overflow-x:auto;">
+              <table class="rule-table" id="rfTable">
+                <thead><tr>
+                  <th>Role</th><th>Group Name</th><th>Part No</th><th>Parent Part No</th><th>Qty</th><th>Region</th><th>Inch</th><th>Inch Exc</th><th>Model</th><th>Model Exc</th><th>Suffix</th><th>Suffix Exc</th><th>Remark</th><th>Effective From</th><th>Edited By</th><th>Edited At</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="ruleTableBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span class="pg-info" id="rpgInfo">Showing 0 of 0 entries</span>
+              <div class="pg-controls">
+                <button class="pg-nav" id="rpgPrev" title="Previous">&#8249;</button>
+                <span class="pg-pagelabel" id="rpgPages">Page 1 of 1</span>
+                <button class="pg-nav" id="rpgNext" title="Next">&#8250;</button>
+                <select class="pg-select" id="rpgSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="300">300</option><option value="500">500</option></select>
+                <span class="pg-perpage">/ page</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rule-panel" id="rulePanelModelMaster" hidden>
+          <div class="rule-card" id="mmStatusCard">
+            <div class="rule-card-head"><h3>Current Master Files</h3></div>
+            <div class="year-pills" id="mmYearPills"></div>
+            <div class="mm-status-row" id="mmStatusRow"><span class="mm-status-empty">Select a year above to see its details.</span></div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-card-head"><h3>Upload New Master File</h3></div>
+            <div class="mm-remark admin-only">&#9888; Please upload the GDM Excel File!</div>
+            <div class="mm-note-box non-admin-only">&#128274; Only an admin can upload a new master file. The latest upload is shown above.</div>
+            <div class="mm-dropzone admin-only" id="mmDropzone">
+              <div class="mm-dz-icon">&#128193;</div>
+              <div class="mm-dz-main">Drag &amp; drop your .xlsx file here</div>
+              <div class="mm-dz-sub">or</div>
+              <button class="btn-dark" id="mmChooseBtn" type="button">Choose File</button>
+              <input type="file" id="mmFileInput" accept=".xlsx" hidden />
+            </div>
+          </div>
+          <div class="rule-card" id="mmPreviewCard" hidden>
+            <div class="rule-card-head"><h3>Preview Before Import</h3></div>
+            <div class="mm-file-chip" id="mmFileChip"></div>
+            <div class="mm-year-row">
+              <label for="mmYearSelect">This file is for model year:</label>
+              <select id="mmYearSelect"><option value="">— Select year —</option></select>
+              <span class="mm-req">Required before import</span>
+              <span class="mm-version-preview" id="mmVersionPreview"></span>
+            </div>
+            <div class="mm-stats-row" id="mmStatsRow">
+              <div class="stat"><div class="stat-num" id="mmStatMatched">&ndash;</div><div class="stat-lbl">Matched &middot; will update</div></div>
+              <div class="stat"><div class="stat-num" id="mmStatNew">&ndash;</div><div class="stat-lbl">New &middot; will insert</div></div>
+              <div class="stat"><div class="stat-num" id="mmStatArchived">&ndash;</div><div class="stat-lbl">Missing &middot; will archive</div></div>
+            </div>
+            <div class="mm-table-wrap">
+              <table class="rule-table" id="mmPreviewTable">
+                <thead><tr><th>ID</th><th>Model Name</th><th>Device</th><th>Region</th><th>Inch</th><th>Series</th><th>CP Unit</th><th>Tool</th><th>Grade</th><th>Suffix</th><th>Status</th></tr></thead>
+                <tbody id="mmPreviewBody"></tbody>
+              </table>
+            </div>
+            <div class="mm-cap-note" id="mmCapNote"></div>
+            <div class="mm-note-box">&#9888; Rows missing from the new file are not deleted. They'll be marked <b>Archived</b> so history stays intact, but they'll no longer be used for new lookups.</div>
+            <div class="mm-btn-row">
+              <button class="btn-light" id="mmCancelBtn" type="button">Cancel</button>
+              <button class="btn-dark" id="mmConfirmBtn" type="button">&#10003; Confirm Import</button>
+            </div>
+          </div>
+        </div>
+      </section>
+            <section class="view" id="view-settings" hidden>
+        <div class="win-card">
+          <div class="win-row">
+            <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <div class="win-text">
+              <div class="win-title">Lock rules</div>
+              <div class="win-sub">Unlock to allow everyone to add and edit rules.</div>
+              <div class="win-meta" id="setLockMeta"></div>
+            </div>
+            <label class="switch win-control"><input type="checkbox" id="setLockToggle"><span class="knob"></span></label>
+          </div>
+        </div>
+
+        <div class="win-card" style="margin-top:14px;">
+          <div class="win-row">
+            <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg></span>
+            <div class="win-text">
+              <div class="win-title">Crosscheck due date</div>
+              <div class="win-sub">Days after ERP Transfer before a model is marked Delayed</div>
+            </div>
+            <div class="win-control"><input type="number" id="setCrossDue" min="0" max="365"> <span class="set-unit">days</span></div>
+          </div>
+          <div class="win-row">
+            <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg></span>
+            <div class="win-text">
+              <div class="win-title">Compose due date</div>
+              <div class="win-sub">Days after Request BOM Open before a model is marked Delayed</div>
+            </div>
+            <div class="win-control"><input type="number" id="setComposeDue" min="0" max="365"> <span class="set-unit">days</span></div>
+          </div>
+          <div class="win-row">
+            <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+            <div class="win-text">
+              <div class="win-title">Compose sync window</div>
+              <div class="win-sub">Days before and after today, counted on Request BOM Open. Models that already have an ERP Transfer date belong to Crosscheck and are not pulled by this window.</div>
+                <div class="win-meta" id="setSyncPreview"></div>
+            </div>
+            <div class="win-control"><span class="set-unit">Days before</span><input type="number" id="setSyncBefore" min="0" max="365"> <span class="set-unit">Days after</span><input type="number" id="setSyncAfter" min="0" max="365"></div>
+          </div>
+            <div class="win-row">
+              <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+              <div class="win-text">
+                <div class="win-title">Crosscheck sync window</div>
+                <div class="win-sub">Days before today, counted on ERP Transfer (a model gets its ERP Transfer date when it is released). Used by the Sync window and Auto sync.</div>
+                <div class="win-meta" id="setErpPreview"></div>
+              </div>
+              <div class="win-control"><span class="set-unit">Days before</span><input type="number" id="setErpBefore" min="0" max="365"></div>
+            </div>
+            <div class="win-row">
+              <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div class="win-text">
+                <div class="win-title">Keep refreshing until recorded</div>
+                <div class="win-sub">A Crosscheck model that is not recorded yet keeps being refreshed until its ERP Transfer is this many days old.</div>
+              </div>
+              <div class="win-control"><input type="number" id="setErpKeep" min="0" max="365"> <span class="set-unit">days</span></div>
+            </div>
+            <div class="win-row">
+              <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+              <div class="win-text">
+                <div class="win-title">Live refresh of the model list</div>
+                <div class="win-sub">How often an open Compose / Crosscheck page quietly asks the server for changes made by other PICs. 0 turns it off. Other people's pages pick up a new value the next time they load PRISM.</div>
+              </div>
+              <div class="win-control"><input type="number" id="setLiveRefresh" min="0" max="600"> <span class="set-unit">seconds</span></div>
+            </div>
+            <!-- v3.64: shared Model List page size -->
+            <div class="win-row" id="setModelPageSizeRow">
+              <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M19 4l2 2-2 2M19 10l2 2-2 2M19 16l2 2-2 2"/></svg></span>
+              <div class="win-text">
+                <div class="win-title">Default rows per page</div>
+                <div class="win-sub">One shared default for Daily and Audit. The Model List loads with this value. Admin changes in the footer also save this shared default.</div>
+              </div>
+              <div class="win-control"><select id="setModelPageSize"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select> <span class="set-unit">models</span></div>
+            </div>
+            <div class="win-row">
+              <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+              <div class="win-text">
+                <div class="win-title">Crosscheck model list: show</div>
+                <div class="win-sub">Untick a status to leave those models out of the Crosscheck list, including its Total and the KPI cards. Nothing is deleted. Compose and the Dashboard are not affected.</div>
+                <div class="set-checks" id="setShowBoxes">
+                  <label><input type="checkbox" data-show="ok"> OK</label>
+                  <label><input type="checkbox" data-show="ng"> NG</label>
+                  <label><input type="checkbox" data-show="pending"> Pending</label>
+                  <label><input type="checkbox" data-show="delayed"> Delayed</label>
+                  <label><input type="checkbox" data-show="waiting"> Waiting for Release</label>
+                </div>
+                <div class="win-meta" id="setShowNote"></div>
+              </div>
+              <div class="win-control"><input type="hidden" id="setShowStatuses"></div>
+            </div>
+          <div class="win-row">
+            <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.7-5 5.5-5s5.5 2 5.5 5"/></svg></span>
+            <div class="win-text">
+              <div class="win-title">Models with no PIC</div>
+              <div class="win-sub">Who can record a model that has no PIC assigned yet</div>
+            </div>
+            <div class="win-control"><select id="setUnassigned"><option value="allow">Anyone can record</option><option value="block">Nobody, until assigned</option></select></div>
+          </div>
+
+          <details class="win-expand" id="npdmAdv">
+            <summary class="win-row expandable">
+              <span class="win-icon"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div class="win-text"><div class="win-title">NPDM <span class="win-badge">advanced</span></div><div class="win-sub">Only change if PRISM is used for another division</div></div>
+              <span class="win-chev">&#9662;</span>
+            </summary>
+            <div class="win-expand-body">
+              <p class="set-warn">&#9888; A wrong value makes Sync and Refresh approval find no models.</p>
+              <div class="win-row indented">
+                <div class="win-text"><div class="win-title">Division</div></div>
+                <div class="win-control"><input type="text" id="setNpdmDiv"></div>
+              </div>
+              <div class="win-row indented">
+                <div class="win-text"><div class="win-title">Plant</div></div>
+                <div class="win-control"><input type="text" id="setNpdmPlant"></div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="set-foot" style="max-width:720px;margin-left:auto;margin-right:auto;"><span class="set-meta" id="setGenMeta"></span><button class="btn-dark" id="setSaveBtn">Save</button></div>
+      </section>
+      <section class="view" id="view-feedback" hidden>
+        <div class="panel-head" style="margin-bottom:12px;"><h3>All Feedback <span class="filter-tag" id="afbCount">0</span></h3><button class="btn-light" id="afbRefresh">&#8635; Refresh</button></div>
+        <div class="afb-split">
+          <div class="afb-left">
+            <div class="afb-filters">
+              <select id="afbStatus"><option value="" selected>All statuses</option><option>Open</option><option>In progress</option><option>Rejected</option><option>Done</option></select>
+              <select id="afbType"><option value="">All types</option><option>Bug</option><option>Idea</option><option>Question</option></select>
+              <select id="afbTeam"><option value="">All teams</option><option>LABEL</option><option>MANUAL</option><option>BOX</option><option>PACKING</option></select>
+            </div>
+            <div class="afb-list" id="afbList"></div>
+          </div>
+          <div class="afb-right" id="afbDetail"></div>
+        </div>
+      </section>
+      <section class="view" id="view-placeholder" hidden>
+        <div class="stage-panel"><div class="coming-soon"><h2 id="placeholderTitle">Coming soon</h2><p>This section will be built later.</p></div></div>
+      </section>
+    </main>
+  </div>
+  <div class="colpop" id="colpop"></div>
+  <div id="toast"><span class="toast-ic">&#10003;</span><span id="toastText">Recorded</span></div>
+  <div class="modal-overlay" id="bulkOverlay" hidden>
+    <div class="modal bulk-modal">
+      <div class="bulk-head"><h3 id="bulkTitle">Bulk Import</h3><button class="modal-close" id="bulkClose">&times;</button></div>
+      <div class="bulk-toolbar">
+        <span class="bulk-hint" id="bulkHint">Paste tab-separated rows from Excel, then Preview, then Import.</span>
+        <div class="spacer"></div>
+        <button class="btn-dark" id="bulkImportBtn" disabled>Import Rules</button>
+        <button class="btn-light" id="bulkResetBtn">Reset</button>
+      </div>
+      <div class="bulk-body">
+        <textarea class="bulk-paste" id="bulkText" placeholder="Paste here, then click Preview..."></textarea>
+        <button class="btn-light" id="bulkPreviewBtn">&#128065; Preview</button>
+        <div class="bulk-grid-wrap" id="bulkGridWrap" hidden>
+          <table class="bulk-grid"><thead><tr id="bulkGridHead"></tr></thead><tbody id="bulkGridBody"></tbody></table>
+        </div>
+      </div>
+      <div class="bulk-foot"><span id="bulkFootMsg">No rows.</span></div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="picOverlay" hidden>
+    <div class="modal pic-modal">
+      <div class="modal-head"><h3>PIC &amp; Region</h3><button class="modal-close" id="picClose">&times;</button></div>
+      <div class="mm-note-box non-admin-only" style="margin:10px 20px 0;">&#128274; View only. Only an admin can change PIC &amp; Region.</div>
+      <div class="pic-tabs">
+        <button class="pic-tab active" data-pictab="compose">Compose</button>
+        <button class="pic-tab" data-pictab="crosscheck">Crosscheck</button>
+        <button class="pic-tab" data-pictab="region">Region Mapping</button>
+        <button class="pic-tab" data-pictab="roster">PIC List</button>
+        <button class="pic-tab" data-pictab="prod">Production Site</button>
+        <button class="pic-tab" data-pictab="suffixset">Other Suffix Settings</button>
+      </div>
+      <div class="pic-tabpanel" id="picPanelPIC">
+        <div class="pic-io-bar">
+          <div class="pic-hint">Use <b>+ Add PIC</b> to assign more than one person per suffix.</div>
+          <button class="pic-io-btn" id="picExportBtn" type="button" title="Download the selected role (only the rows your filters show)">&#8615; Export Excel</button>
+          <button class="pic-io-btn admin-only" id="picImportBtn" type="button" title="Upload an edited export file into the selected role (admin only)">&#8613; Import Excel</button>
+          <input type="file" id="picImportFile" accept=".xlsx" hidden />
+        </div>
+        <div class="role-pills" id="rolePills">
+          <button class="role-pill active" data-role="LABEL">Label</button>
+          <button class="role-pill" data-role="MANUAL">Manual</button>
+          <button class="role-pill" data-role="BOX">Box</button>
+          <button class="role-pill" data-role="PACKING">Packing</button>
+        </div>
+        <div class="pic-io-summary" id="picIoSummary" hidden></div>
+        <div class="pm-scroll"><table class="pm-table"><thead><tr id="picHeadRow"></tr></thead><tbody id="picBody"></tbody></table></div>
+      </div>
+      <div class="pic-tabpanel" id="picPanelRegion" hidden>
+        <div class="pic-io-bar">
+          <div class="pic-hint">Updates the Region column shown in Compose/Crosscheck.</div>
+          <button class="pic-io-btn" id="rgnExportBtn" type="button" title="Download the rows your filters show">&#8615; Export Excel</button>
+          <button class="pic-io-btn admin-only" id="rgnImportBtn" type="button" title="Upload an edited export file (admin only)">&#8613; Import Excel</button>
+          <input type="file" id="rgnImportFile" accept=".xlsx" hidden />
+        </div>
+        <div style="margin-bottom:10px;"><button class="btn-add" id="rgnAdd">+ Add Buyer Suffix</button></div>
+        <div class="pm-scroll"><table class="pm-table"><thead><tr id="rgnHeadRow"><th style="width:160px;"><span class="pm-th-in">Buyer Suffix <span class="pm-th-ic" data-rfic="suffix"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th><span class="pm-th-in">Region <span class="pm-th-ic" data-rfic="region"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th style="width:70px;">Actions</th></tr></thead><tbody id="rgnBody"></tbody></table></div>
+      </div>
+      <div class="pic-tabpanel" id="picPanelRoster" hidden>
+        <div class="pic-io-bar">
+          <div class="pic-hint">Active people appear in the Compose/Crosscheck dropdowns.</div>
+          <button class="pic-io-btn" id="rosExportBtn" type="button" title="Download the rows your filters show">&#8615; Export Excel</button>
+          <button class="pic-io-btn admin-only" id="rosImportBtn" type="button" title="Upload an edited export file (admin only). Admin status is never changed by import.">&#8613; Import Excel</button>
+          <input type="file" id="rosImportFile" accept=".xlsx" hidden />
+        </div>
+        <div style="margin-bottom:10px;display:flex;gap:8px;"><button class="btn-add" id="rosAdd">+ Add PIC</button><button class="btn-add admin-only" id="rosAddRoleBtn">+ Add Role</button></div>
+        <div class="pm-scroll"><table class="pm-table"><thead><tr id="rosHeadRow"><th style="width:150px;"><span class="pm-th-in">Role <span class="pm-th-ic" data-rosfic="team"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th><span class="pm-th-in">Name <span class="pm-th-ic" data-rosfic="name"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th><span class="pm-th-in">SSO <span class="pm-th-ic" data-rosfic="sso"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th style="width:70px;"><span class="pm-th-in">Active <span class="pm-th-ic" data-rosfic="active"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th style="width:70px;">Admin</th><th style="width:70px;">Actions</th></tr></thead><tbody id="rosBody"></tbody></table></div>
+      </div>
+      <div class="pic-tabpanel" id="picPanelProd" hidden>
+        <div class="pic-io-bar">
+          <div class="pic-hint">Both tables below are exported and imported together, in one file.</div>
+          <button class="pic-io-btn" id="prodExportBtn" type="button" title="Download the rows your filters show">&#8615; Export Excel</button>
+          <button class="pic-io-btn admin-only" id="prodImportBtn" type="button" title="Upload an edited export file (admin only)">&#8613; Import Excel</button>
+          <input type="file" id="prodImportFile" accept=".xlsx" hidden />
+        </div>
+        <div class="prod-2col">
+          <div>
+            <h4>Suffix 7 &rarr; Production</h4>
+            <div style="margin-bottom:8px;"><button class="btn-add" id="prodSuffixAdd">+ Add</button></div>
+            <div class="pm-scroll"><table class="pm-table"><thead><tr id="prodSuffixHead"><th style="width:90px;"><span class="pm-th-in">Suffix <span class="pm-th-ic" data-psfic="suffix_code"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th><span class="pm-th-in">Production <span class="pm-th-ic" data-psfic="production"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th style="width:60px;">Del</th></tr></thead><tbody id="prodSuffixBody"></tbody></table></div>
+          </div>
+          <div>
+            <h4>Suffix 2,3,7 &rarr; Production Site</h4>
+            <div style="margin-bottom:8px;"><button class="btn-add" id="prodComboAdd">+ Add</button></div>
+            <div class="pm-scroll"><table class="pm-table"><thead><tr id="prodComboHead"><th style="width:90px;"><span class="pm-th-in">Combo <span class="pm-th-ic" data-pcfic="combo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th><span class="pm-th-in">Production Site <span class="pm-th-ic" data-pcfic="production_site"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span></span></th><th style="width:60px;">Del</th></tr></thead><tbody id="prodComboBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+      <div class="pic-tabpanel" id="picPanelSuffixSet" hidden>
+        <div class="ss-top-row">
+          <div class="role-pills" id="ssPills"></div>
+          <div class="pic-io-bar" style="margin-bottom:0;">
+            <button class="pic-io-btn" id="ssExportBtn" type="button" title="Download the rows your filters show">&#8615; Export Excel</button>
+            <button class="pic-io-btn admin-only" id="ssImportBtn" type="button" title="Upload an edited export file (admin only)">&#8613; Import Excel</button>
+            <input type="file" id="ssImportFile" accept=".xlsx" hidden />
+          </div>
+        </div>
+        <div class="pic-hint" id="ssPosHint" hidden style="margin-bottom:10px;">Suffix position number (e.g. 4 or 6)</div>
+        <div class="ss-addcode-row"><button class="btn-add admin-only" id="ssAddCodeBtn">+ Add Code</button></div>
+        <div class="pm-scroll"><table class="pm-table"><thead><tr id="ssHeadRow"></tr></thead><tbody id="ssBody"></tbody></table></div>
+      </div>
+      <div class="pic-savebar">
+        <span class="pic-dirty-note" id="picDirtyNote">Unsaved changes</span>
+        <button id="picSaveBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="syncOverlay" hidden>
+    <div class="modal">
+      <div class="modal-head" style="border-bottom:none;padding-bottom:0;justify-content:flex-end;"><button class="modal-close" id="syncClose">&times;</button></div>
+      <div class="sync-card">
+        <div class="sync-card-top">
+          <div class="sync-card-logo" style="background:none;"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1a1a2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7.5 7.5 0 0 0-13.5-3.5"/><path d="M5 4v4h4"/><path d="M5 13a7.5 7.5 0 0 0 13.5 3.5"/><path d="M19 20v-4h-4"/></svg></div>
+          <div class="sync-card-meta">
+            <div class="sync-card-title">NPDM Model Sync</div>
+            <div class="sync-card-sub" id="connText">Ready.</div>
+          </div>
+          <span class="sync-badge idle" id="syncBadge"><span class="bdot"></span><span id="syncBadgeText">Idle</span></span>
+        </div>
+      </div>
+      <div class="sync-elapsed" id="syncElapsed"></div>
+      <div class="sync-dates">
+        <div class="sync-date-field"><label for="syncFrom">Compose: Request BOM Open From</label><input type="date" id="syncFrom" /></div>
+        <div class="sync-date-field"><label for="syncTo">Compose: Request BOM Open To</label><input type="date" id="syncTo" /></div>
+      </div>
+        <div class="sync-dates">
+          <div class="sync-date-field"><label for="syncErpFrom">Crosscheck: ERP Transfer From</label><input type="date" id="syncErpFrom" /></div>
+          <div class="sync-date-field"><label for="syncErpTo">Crosscheck: ERP Transfer To</label><input type="date" id="syncErpTo" /></div>
+        </div>
+        <div id="syncErpHint" style="padding:0 20px 8px;font-size:11px;color:#5f656d;"></div>
+      <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div><div class="progress-meta"><span id="progressCount">0 / 0</span><span id="progressEta"></span></div></div>
+      <div class="sync-stats">
+        <div class="stat"><div class="stat-num" id="statSaved">0</div><div class="stat-lbl">B2C Saved</div></div>
+        <div class="stat"><div class="stat-num" id="statEmpty">0</div><div class="stat-lbl">No Labels</div></div>
+        <div class="stat"><div class="stat-num" id="statB2B">0</div><div class="stat-lbl">B2B Stored</div></div>
+        <div class="stat"><div class="stat-num" id="statFailed">0</div><div class="stat-lbl">Failed</div></div>
+      </div>
+      <div class="sync-log" id="syncLog"></div>
+      <div class="mm-note-box" id="syncAdminNote" hidden style="margin:0 20px 10px;"></div>
+      <div class="modal-foot"><button class="btn-light" id="syncStopBtn" disabled>Stop</button><button class="btn-light" id="syncApprovalBtn">Refresh Approvals</button><button class="btn-dark" id="syncStartBtn">Refresh Models</button></div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="roleMgrOverlay" hidden>
+      <div class="modal" style="width:420px;max-width:92vw;">
+        <div class="modal-head"><h3>Manage Roles</h3><button class="modal-close" id="roleMgrClose">&times;</button></div>
+        <div style="padding:6px 20px 18px;">
+          <div id="roleMgrList"></div>
+          <div class="role-mgr-add-row">
+            <input type="text" id="roleMgrNewInput" placeholder="New role name (e.g. QC)"/>
+            <button class="btn-add" id="roleMgrAddBtn">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="ruleHistOverlay" hidden>
+    <div class="modal hist-modal">
+      <div class="modal-head"><h3 id="ruleHistTitle">Change History</h3><button class="modal-close" id="ruleHistClose">&times;</button></div>
+      <div id="ruleHistBody"></div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="helpOverlay" hidden>
+      <div class="modal" style="width:480px;max-width:92vw;">
+        <div class="modal-head"><h3>Help &amp; Guides</h3><button class="modal-close" id="helpClose">&times;</button></div>
+        <div style="padding:8px 20px 24px;font-size:12.5px;color:#5f656d;">
+          Guides will be added here.
+        </div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="fbOverlay" hidden>
+    <div class="modal fb-modal">
+      <div class="modal-head"><h3>Feedback</h3><button class="modal-close" id="fbClose">&times;</button></div>
+      <div class="fb-tabs">
+        <button class="fb-tab active" data-fbtab="send">Send feedback</button>
+        <button class="fb-tab" data-fbtab="list" id="fbListTab">My feedback</button>
+      </div>
+      <div class="fb-body" id="fbSendPanel">
+        <div class="fb-row">
+          <select id="fbType"><option>Bug</option><option selected>Idea</option><option>Question</option></select>
+          <input type="text" id="fbTitle" maxlength="200" placeholder="Short title">
+        </div>
+        <textarea id="fbMsg" rows="4" maxlength="5000" placeholder="Details (required)"></textarea>
+        <div class="fb-drop" id="fbDrop">
+          <div>Paste a screenshot (Ctrl+V), drag one here, or</div>
+          <button class="btn-light" id="fbPick" type="button">Choose image</button>
+          <input type="file" id="fbFile" accept="image/*" hidden>
+        </div>
+        <div class="fb-editor" id="fbEditor" hidden>
+          <div class="fb-tools">
+            <button class="fb-tool active" data-fbtool="box" title="Box">&#9634; Box</button>
+            <button class="fb-tool" data-fbtool="arrow" title="Arrow">&#10141; Arrow</button>
+            <span class="fb-sep"></span>
+            <button class="fb-color active" data-fbcolor="#b40e4d" title="Red" style="background:#b40e4d;"></button>
+            <button class="fb-color" data-fbcolor="#12b5cb" title="Cyan" style="background:#12b5cb;"></button>
+            <span class="fb-sep"></span>
+            <button class="fb-tool" id="fbUndo" title="Undo">&#8630; Undo</button>
+            <button class="fb-tool" id="fbRemoveImg" title="Remove image">&times; Remove</button>
+          </div>
+          <div class="fb-canvas-wrap"><canvas id="fbCanvas"></canvas></div>
+        </div>
+        <div class="fb-foot"><button class="btn-light fb-danger" id="fbDeleteBtn" hidden>Delete</button><span style="flex:1;"></span><button class="btn-light" id="fbCancelEditBtn" hidden>Cancel</button><button class="btn-dark" id="fbSendBtn">Send</button></div>
+      </div>
+      <div class="fb-body" id="fbListPanel" hidden>
+        <div class="fb-row"><select id="fbFilter"><option value="">All statuses</option><option>Open</option><option>In progress</option><option>Rejected</option><option>Done</option></select></div>
+        <div id="fbList"></div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+  <script src="methods.js?v=1794449011"></script>
+  <script src="pm-copy.js"></script>
+  <script src="backfill.js"></script>
+    <script src="feedback-board.js"></script>
+    <script src="ux-polish.js?v=bounce2"></script>
+  <script src="pm-extras.js"></script>
+  <script src="mm-heros.js"></script>
+    <script src="automation-rule.js"></script>
+    <script src="judgement-category.js"></script>
+    <script src="automation-part-rule.js"></script>
+  <script src="npdm-validation.js"></script>
+  <script src="npdm-ival.js?v=mwbtljea"></script>
+  <script src="prism-v4.js?v=1794449011"></script>
+  <script src="prism-v43-dash.js?v=1794447519"></script>
+</body>
+</html>

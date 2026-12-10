@@ -42,12 +42,41 @@ function deepMerge(base, patch) {
   return out;
 }
 
+const LEGACY_CODES = {
+  PRISM: 'VERIBO',
+  MPS: 'SPECFLOW',
+  BCPRC: 'CHECKPULSE',
+  GMATE: 'PARTGUARD',
+  NPRMS: 'LAUNCHSYNC',
+  'P-ONE': 'PACKHUB',
+  PCKG: 'ENGDECK',
+};
+
+function normalizeStore(st) {
+  if (!st || typeof st !== 'object') return st;
+  if (st.liveSystems && typeof st.liveSystems === 'object') {
+    for (const k of Object.keys(st.liveSystems)) {
+      if (String(st.liveSystems[k] || '').includes('snapdeploy.app')) st.liveSystems[k] = '';
+    }
+  }
+  for (const lang of ['id', 'en']) {
+    const list = st.content?.[lang]?.systems;
+    if (Array.isArray(list)) {
+      for (const s of list) {
+        if (s && LEGACY_CODES[s.code]) s.code = LEGACY_CODES[s.code];
+        if (s && String(s.liveUrl || '').includes('snapdeploy.app')) s.liveUrl = '';
+      }
+    }
+  }
+  return st;
+}
+
 export function loadLocalStore() {
   const base = getDefaultStore();
   try {
     const raw = localStorage.getItem(LOCAL_CONTENT_KEY);
     if (!raw) return base;
-    return deepMerge(base, JSON.parse(raw));
+    return normalizeStore(deepMerge(base, JSON.parse(raw)));
   } catch {
     return base;
   }
@@ -78,7 +107,7 @@ export async function fetchRemoteStore() {
     });
     if (!res.ok) return null;
     const rows = await res.json();
-    if (rows?.[0]?.data) return deepMerge(getDefaultStore(), rows[0].data);
+    if (rows?.[0]?.data) return normalizeStore(deepMerge(getDefaultStore(), rows[0].data));
     return null;
   } catch {
     return null;
