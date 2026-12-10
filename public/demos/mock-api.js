@@ -54,6 +54,13 @@
       return { ok: true, count: 0, unread: 0, total: 0 };
     }
 
+    // Dynamic /api/model/:suffix lookup for LAUNCHSYNC right panel
+    if (clean.startsWith('/api/model/')) {
+      const suffix = decodeURIComponent(clean.slice('/api/model/'.length));
+      if (snap['/api/model/' + suffix]) return snap['/api/model/' + suffix];
+      if (snap['/api/model/__default']) return { ...snap['/api/model/__default'], modelSuffix: suffix };
+    }
+
     // Try matching parent list for /:id detail requests
     const m = clean.match(/^(\/api\/[a-z0-9\-]+)\/([^/]+)$/i);
     if (m && snap[m[1]]) {
@@ -98,6 +105,8 @@
   const BRAND_RULES = [
     [/\bPCKGRC\b/g, 'ENGDECK'],
     [/\bENGDECKRC\b/g, 'ENGDECK'],
+    [/\bMPSRC-/g, 'SPEC-'],
+    [/\[MPS\]/g, '[SPEC]'],
     [/\bPRISM\b/g, 'VERIBO'],
     [/\bBCPRC\b/g, 'CHECKPULSE'],
     [/\bP-ONE\b/g, 'PACKHUB'],
@@ -106,8 +115,14 @@
     [/\bG-MATE\b/gi, 'PARTGUARD'],
     [/\bGMATE\b/gi, 'PARTGUARD'],
     [/\bNPRMS\b/g, 'LAUNCHSYNC'],
+    [/\bPRMS\b/g, 'LAUNCHSYNC'],
+    [/Printing Resource Management System/gi, 'NPD Release & Production Schedule'],
     [/Manual Drawing Approval/gi, 'Manual Book Spec Approval'],
     [/\bMPS\b/g, 'Manual Book Spec'],
+    [/\bGMES\b/g, 'ERP'],
+    [/\bNPDM\b/g, 'PLM'],
+    [/\bLGERC\b/g, 'Packaging R&D'],
+    [/\bLG Electronics\b/g, 'Global R&D Center'],
   ];
 
   // Optional Supabase global text overrides
