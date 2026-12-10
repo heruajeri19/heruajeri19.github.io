@@ -376,12 +376,28 @@ async function openSystemModal(s) {
     bar.insertBefore(sw, fsBtn);
 
     const iframe = h('iframe', { title: s.title });
+    const rotFs = h('button', { type: 'button', class: 'rotate-btn rotate-btn--primary', text: lang === 'en' ? 'Full Screen ⛶' : 'Layar Penuh ⛶' });
+    rotFs.addEventListener('click', () => fsBtn.click());
+    const rotTab = h('a', { class: 'rotate-btn', href: liveUrl, target: '_blank', rel: 'noopener', text: lang === 'en' ? 'Open New Tab ↗' : 'Buka Tab Baru ↗' });
+    const rotBanner = h(
+      'div',
+      { class: 'rotate-hint' },
+      h('span', { class: 'rotate-ico', 'aria-hidden': 'true', text: '📱' }),
+      h(
+        'div',
+        { class: 'rotate-txt' },
+        h('b', { text: lang === 'en' ? 'Rotate phone to Landscape' : 'Putar HP menyamping (Landscape)' }),
+        h('span', { text: lang === 'en' ? 'Desktop dashboard looks much wider in landscape.' : 'Tampilan sistem desktop jauh lebih lega saat layar menyamping.' }),
+      ),
+      h('div', { class: 'rotate-acts' }, rotFs, rotTab),
+    );
     const frame = h('div', { class: 'app-live' }, disc.el, iframe);
-    mock.after(frame);
+    mock.after(rotBanner, frame);
 
     let live = true;
     const apply = () => {
       mock.hidden = live;
+      rotBanner.hidden = !live;
       frame.hidden = !live;
       badge.textContent = live ? ui.liveBadge : ui.previewBadge;
       sw.textContent = live ? (lang === 'en' ? 'Show mockup' : 'Lihat preview tiruan') : (lang === 'en' ? 'Show live app' : 'Lihat sistem asli');

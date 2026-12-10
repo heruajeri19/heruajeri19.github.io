@@ -424,12 +424,31 @@ async function attachLive(appEl, s, fsBtn, ui) {
   // Optical Disc-Insert Player overlay (animasi disk masuk + persentase halus)
   const disc = createDiscLoader({ code: s.code, title: s.title, lang: activeLang });
   const iframe = h('iframe', { title: s.title + ' (live)' });
+
+  // Banner arahan putar HP menyamping (otomatis tampil hanya di HP portrait!)
+  const rotFs = h('button', { type: 'button', class: 'rotate-btn rotate-btn--primary', text: activeLang === 'en' ? 'Full Screen ⛶' : 'Layar Penuh ⛶' });
+  rotFs.addEventListener('click', () => fsBtn.click());
+  const rotTab = h('a', { class: 'rotate-btn', href: url, target: '_blank', rel: 'noopener', text: activeLang === 'en' ? 'Open New Tab ↗' : 'Buka Tab Baru ↗' });
+  const rotBanner = h(
+    'div',
+    { class: 'rotate-hint' },
+    h('span', { class: 'rotate-ico', 'aria-hidden': 'true', text: '📱' }),
+    h(
+      'div',
+      { class: 'rotate-txt' },
+      h('b', { text: activeLang === 'en' ? 'Rotate phone to Landscape' : 'Putar HP menyamping (Landscape)' }),
+      h('span', { text: activeLang === 'en' ? 'Desktop dashboard looks much wider in landscape.' : 'Tampilan sistem desktop jauh lebih lega saat layar menyamping.' }),
+    ),
+    h('div', { class: 'rotate-acts' }, rotFs, rotTab),
+  );
+
   const frame = h('div', { class: 'app-live' }, disc.el, iframe);
-  mock.after(frame);
+  mock.after(rotBanner, frame);
 
   let live = true;
   const apply = () => {
     mock.hidden = live;
+    rotBanner.hidden = !live;
     frame.hidden = !live;
     badge.textContent = live ? ui.liveBadge : ui.previewBadge;
     sw.textContent = live ? (activeLang === 'en' ? 'Show mockup' : 'Lihat preview tiruan') : (activeLang === 'en' ? 'Show live app' : 'Lihat sistem asli');
