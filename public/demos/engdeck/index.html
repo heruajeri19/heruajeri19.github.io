@@ -4,8 +4,8 @@
   <script src="../mock-api.js" data-app="engdeck"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ENGDECKRC &middot; System Portal</title>
-<!-- PCKGRC_PATCH_01: apply saved theme before render (no flash) -->
+<title>ENGDECK &middot; System Portal</title>
+<!-- ENGDECK_PATCH_01: apply saved theme before render (no flash) -->
 <script>
   (function () {
     try {
@@ -14,7 +14,7 @@
     } catch (e) {}
   })();
 </script>
-<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
@@ -22,7 +22,7 @@
   <header id="topbar" class="topbar">
     <div class="topbar-left">
       <div class="brand">
-        <span class="brand-mark">PCKG<span class="brand-accent">RC</span></span>
+        <span class="brand-mark">ENG<span class="brand-accent">DECK</span></span>
         <span class="brand-sub">Unified System Portal</span>
       </div>
     </div>
@@ -31,7 +31,7 @@
     </div>
     <div class="topbar-right">
       <button id="themeBtn" class="theme-btn" type="button" title="Switch theme">&#9728;</button>
-      <!-- PCKGRC_PATCH_02: Launch set (split button: default set + set menu) -->
+      <!-- ENGDECK_PATCH_02: Launch set (split button: default set + set menu) -->
       <div id="launchWrap" class="launch-wrap hidden">
         <button id="launchMainBtn" class="btn btn-ghost launch-main" type="button" title="Open a saved set of systems">&#9654; Launch</button>
         <button id="launchMenuBtn" class="btn btn-ghost launch-menu" type="button" title="Choose a set / manage sets">&#9662;</button>
@@ -40,7 +40,7 @@
         &#9635; Workspace <span id="workspaceCount" class="ws-count">0</span>
       </button>
       <button id="addSystemBtn" class="btn btn-primary hidden">+ Add System</button>
-      <button id="onlineBtn" class="online-btn" type="button" title="Users who currently have PCKGRC open">
+      <button id="onlineBtn" class="online-btn" type="button" title="Users who currently have ENGDECK open">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span id="onlineCount" class="on-n">0</span><span class="on-t">online</span><i class="on-dot"></i>
       </button>
@@ -71,7 +71,7 @@
       <button id="backToPortalBtn" class="tab-item tab-portal">&larr; Portal</button>
       <div id="openTabs" class="open-tabs"></div>
       <div class="workspace-tabbar-spacer"></div>
-      <!-- PCKGRC_PATCH_02: refresh active system -->
+      <!-- ENGDECK_PATCH_02: refresh active system -->
       <button id="refreshBtn" class="tab-item tab-refresh" type="button" title="Refresh the active system"><span class="refresh-ico">&#8635;</span> Refresh</button>
       <button id="fullscreenBtn" class="tab-item tab-fullscreen" title="Full screen">&#x26F6; Full Screen</button>
     </div>
@@ -127,6 +127,6 @@
     </div>
   </div>
 
-  <script src="/js/app.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

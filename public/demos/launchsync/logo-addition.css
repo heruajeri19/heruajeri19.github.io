@@ -1,0 +1,12 @@
+/* ============================================================================
+   logo-addition.css — TAMBAHKAN blok ini ke akhir file style.css yang sudah
+   ada (JANGAN timpa/hapus isi style.css yang lain). Ini styling untuk logo
+   PRMS yang baru ditambahkan di index.html (menggantikan .brand-badge lama).
+============================================================================ */
+.brand-logo {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+

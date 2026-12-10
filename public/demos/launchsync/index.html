@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="../mock-api.js" data-app="launchsync"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRMS 2.0 — Printing Resource Management System</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Override tema GELAP. Harus dimuat SETELAH style.css. -->
+  <link rel="stylesheet" href="theme.css" />
+  <!-- Dimuat di <head> supaya tema tersimpan langsung terpasang sebelum body
+       dirender — mencegah kedipan terang/gelap saat refresh. -->
+  <script src="theme.js"></script>
+  <!-- v9: personalize + scroll layout + CSRF header + WIB display -->
+  <link rel="stylesheet" href="nprms-v9.css?v=9.3" />
+  <script src="nprms-v9-boot.js?v=9"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ============================== SIDEBAR (collapsible) ============================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <img src="logo.png" alt="PRMS Logo" class="brand-logo" />
+          <b>Printing Resource<br />Management System 2.0</b>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Collapse / expand sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item" data-page="work" data-tip="Overview">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+          </span>
+          <span class="nav-text">Overview</span>
+        </button>
+        <button class="nav-item" data-page="dashboard" data-tip="Dashboard">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </span>
+          <span class="nav-text">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="visualize" data-tip="Data Visualize">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="5" y="10" width="3.4" height="7" rx="1"/><rect x="10.3" y="5" width="3.4" height="12" rx="1"/><rect x="15.6" y="13" width="3.4" height="4" rx="1"/></svg>
+          </span>
+          <span class="nav-text">Data Visualize</span>
+        </button>
+        <button class="nav-item" data-page="drawing" data-tip="Model Drawing Status">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+          </span>
+          <span class="nav-text">Model Drawing Status</span>
+        </button>
+        <button class="nav-item" data-page="qsg" data-tip="QSG Verification">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/><path d="M14 4h6v6" opacity=".45"/></svg>
+          </span>
+          <span class="nav-text">QSG Verification</span>
+        </button>
+        <button class="nav-item" data-page="pic" data-tip="Settings">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          </span>
+          <span class="nav-text">Settings</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="nav-text">LGERC TV Packaging<br />Development Team</span>
+      </div>
+    </aside>
+
+    <!-- ============================== MAIN AREA ============================== -->
+    <div class="main-area">
+      <!-- ====================== TOPBAR (v6) ======================
+           Blok .brand LAMA (logo + nama sistem + nama tim) DIHAPUS:
+           logo & nama sistem sudah tampil di sidebar kiri, dan nama tim
+           sudah ada di kaki sidebar — menampilkannya lagi di sini hanya
+           duplikasi.
+
+           Seluruh kontrol kini dikumpulkan di .topbar-actions yang menempel
+           ke kanan (margin-left:auto). Ini sekaligus memperbaiki bug lama:
+           theme.js dan autosync-ui.js menyisipkan elemennya sebagai anak
+           langsung .topbar, sehingga terkena justify-content:space-between
+           dan tampak "mengambang" di tengah. Urutan tampilnya dikunci lewat
+           properti CSS `order`, jadi tidak bergantung pada modul mana yang
+           selesai memuat lebih dulu.
+      -->
+      <header class="topbar">
+        <div class="topbar-actions">
+          <!-- diisi otomatis: badge auto-sync (order:1), tombol tema (order:2) -->
+          <div class="user" id="userBox" title="Signed in via SSO">
+            <div class="avatar" id="userAvatar">--</div>
+            <div class="user-text" id="userText">Memuat…</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- ============================== PAGE: OVERVIEW (v11) ============================== -->
+        <section id="page-work" class="page">
+          <div class="container" id="wbRoot"><!-- built by workboard.js --></div>
+        </section>
+
+        <!-- ============================== PAGE: DASHBOARD (slideshow) ============================== -->
+        <section id="page-dashboard" class="page">
+          <!-- built dynamically by dashboard-slideshow.js -->
+        </section>
+
+        <!-- ============================== PAGE: DATA VISUALIZE ============================== -->
+        <section id="page-visualize" class="page">
+          <div class="container" id="vizRoot"><!-- built by data-visualize.js --></div>
+        </section>
+
+        <!-- ============================== PAGE: MODEL DRAWING STATUS ============================== -->
+        <section id="page-drawing" class="page">
+          <div class="container">
+            <div class="section-label center">GLOBAL OVERVIEW</div>
+            <span id="bigDelayed" style="display:none"></span>
+            <section class="kpi-grid compact" id="kpiGrid"></section>
+
+            <div class="section-label center">DRAWING STATUS</div>
+            <section class="drawing-grid">
+              <div class="card table-card">
+                <div class="table-head">
+                  <h3>Model Drawing Status</h3>
+                  <div class="table-tools">
+                    <div class="search-wrap">
+                      <input id="search" type="text" placeholder="Search anything... model, suffix (* _), W/O, market, or status (Delayed/Working/Release/Need ECO)" />
+                      <button id="clearSearch" title="Clear">×</button>
+                    </div>
+                    <select id="filter" title="Filter status">
+                      <option value="">Filter</option>
+                      <optgroup label="Box">
+                        <option value="box:released">Box = Released</option>
+                        <option value="box:working">Box = Working</option>
+                        <option value="box:processing">Box = Processing</option>
+                        <option value="box:delayed">Box = Delayed</option>
+                      </optgroup>
+                      <optgroup label="Label">
+                        <option value="label:released">Label = Released</option>
+                        <option value="label:delayed">Label = Delayed</option>
+                      </optgroup>
+                      <optgroup label="QSG">
+                        <option value="qsg:released">QSG = Released</option>
+                        <option value="qsg:delayed">QSG = Delayed</option>
+                      </optgroup>
+                    </select>
+                    <button id="exportBtn" class="btn-export" title="Download Excel">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="table-scroll">
+                  <table id="modelTable">
+                    <thead>
+                      <tr>
+                        <th>ModelSuffix</th><th>BUYER</th><th>MARKET</th><th>YEAR</th><th>BOX STATUS</th>
+                        <th>LABEL STATUS</th><th>QSG STATUS</th><th>DATEONLY</th><th>W/O</th><th>PIC</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                  </table>
+                </div>
+                <div class="table-foot">
+                  <div class="rows-count">Rows: <span id="rowsShown">0</span></div>
+                  <div class="pager">
+                    <button id="prevPage">&lsaquo;</button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button id="nextPage">&rsaquo;</button>
+                  </div>
+                  <div class="records" id="recordsInfo">0 records</div>
+                </div>
+              </div>
+
+              <div class="card part-card">
+                <h3>Part Number Information</h3>
+                <div id="partContent" class="part-empty">
+                  <div class="part-icon">&#9672;</div>
+                  <strong>Pick a Model</strong>
+                  <p>Please click one "ModelSuffix" from Model Drawing<br />Status Section to display specific parts</p>
+                </div>
+                <div class="legend">
+                  <span><i class="lg" style="background:#1a7f4b"></i>Released</span>
+                  <span><i class="lg" style="background:#1f1f1f"></i>Working</span>
+                  <span><i class="lg" style="background:#e6a500"></i>Processing</span>
+                  <span><i class="lg" style="background:#7c3aed"></i>Need ECO</span>
+                  <span><i class="lg" style="background:#d33a2c"></i>Delayed</span>
+                </div>
+              </div>
+            </section>
+
+            <footer class="footer">
+              <span>Data Source</span>
+              <span>Updated <span id="updatedAt">-</span></span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ============================== PAGE: QSG VERIFICATION ============================== -->
+        <section id="page-qsg" class="page">
+          <div class="container" id="qsgRoot"><!-- built by qsg-ui.js --></div>
+        </section>
+
+        <!-- ============================== PAGE: PIC ============================== -->
+        <section id="page-pic" class="page">
+          <div class="container">
+            <!-- built dynamically by pic-ui.js -->
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="chartTip" class="chart-tip"></div>
+
+  <script src="app.js"></script>
+  <script src="pic-ui.js"></script>
+  <script src="data-sync-ui.js"></script>
+  <script src="patch-ui.js"></script>
+  <script src="history-tip.js?v=10"></script>
+  <script src="sidebar.js"></script>
+  <script src="dashboard-slideshow.js"></script>
+  <script src="data-visualize.js"></script>
+  <script src="qsg-ui.js"></script>
+  <script src="kpi-modal.js"></script>
+  <!-- v9: autosync-ui.js replaced by the topbar chips in nprms-v9.js -->
+  <script src="nprms-v9.js?v=9.3"></script>
+  <!-- BARU v6: identitas pengguna (avatar inisial + nama). Dimuat terakhir
+       supaya bisa mengisi kolom "Verified By" milik qsg-ui.js. -->
+  <script src="user-identity.js?v=9.1"></script>
+  <script src="qsg-pending.js?v=9.4"></script>
+  <script src="workboard.js?v=12"></script>
+  <script src="heros-ui.js?v=12"></script>
+  <script src="detail-ui.js?v=14"></script>
+</body>
+</html>
+

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <script src="../mock-api.js" data-app="partguard"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G-MATE</title>
+<link rel="stylesheet" href="css/gmate.css">
+<link rel="stylesheet" href="css/gmate-v06.css">
+<script src="js/v06-boot.js"></script>
+</head>
+<body>
+<div class="layout" id="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div><h1>G-<span>MATE</span></h1><small>GV Management &amp; Automation Tool for Efficiency</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div id="whoami">Loading&hellip;</div>
+      <div class="flex" style="margin-top:8px">
+        <button class="btn sm" id="themeBtn" data-act="theme" title="Toggle theme">Dark</button>
+        <span class="spacer"></span>
+        <span id="writeBadge"></span>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="btn sm menu-btn" data-act="menu" aria-label="Menu">&#9776;</button>
+      <h2 id="pageTitle">Dashboard &amp; Input</h2>
+      <div id="topActions" class="flex"></div>
+    </header>
+    <div class="content" id="view"><div class="empty">Loading&hellip;</div></div>
+  </main>
+</div>
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/manual.js"></script>
+<script src="js/v05.js"></script>
+<script src="js/v06.js"></script>
+</body>
+</html>
+

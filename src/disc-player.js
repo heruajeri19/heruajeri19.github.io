@@ -1,4 +1,5 @@
-/* disc-player.js - Shared Optical Disc-Insert Player + Living 16:9 System Preview + SFX */
+/* disc-player.js - Shared Optical Disc-Insert Player + Real Live Scaled System Preview + SFX */
+import { LIVE_SYSTEM_URLS } from './site.config.js';
 
 export const SHOWCASE_THEMES = {
   prism: {
@@ -234,6 +235,57 @@ export function ensureDiscStyles() {
   color: #fff;
   background: var(--lp-accent, #2f5d50);
 }
+/* Real Live Scaled App Preview Frame inside 16:9 Card */
+.lp-wrap--real {
+  padding: 0;
+  background: #0f141e;
+}
+.lp-real-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #111827;
+}
+.lp-real-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 360%;
+  height: 360%;
+  border: 0;
+  transform: scale(0.2778);
+  transform-origin: top left;
+  pointer-events: none;
+  background: #ffffff;
+}
+.lp-real-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 20, 30, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #86efac;
+  font: 700 9px var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.lp-real-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: lpBlink 1.5s ease-in-out infinite;
+}
+
 /* Peeking optical disc badge on hover */
 .lp-disc-peek {
   position: absolute;
@@ -477,10 +529,21 @@ export function playStandaloneDiscSfx() {
   } catch {}
 }
 
-/* ---------- Render Living 16:9 Motion Preview HTML ---------- */
+/* ---------- Render Real Live Scaled Preview HTML (actual app UI, not mockup!) ---------- */
 export function buildLivePreviewHTML(s, compact = false) {
   ensureDiscStyles();
   const st = SHOWCASE_THEMES[s.id] || SHOWCASE_THEMES.pckg;
+  const liveUrl = (s.liveUrl || LIVE_SYSTEM_URLS[s.id] || '').trim();
+  if (liveUrl) {
+    return `
+      <div class="lp-wrap lp-wrap--real" style="--lp-accent:${st.accent}">
+        <div class="lp-real-frame">
+          <iframe src="${liveUrl}" title="${s.code} live preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          <span class="lp-real-badge">LIVE</span>
+        </div>
+        <span class="lp-disc-peek" aria-hidden="true"></span>
+      </div>`;
+  }
   const rows = compact ? st.rows.slice(0, 2) : st.rows;
   return `
     <div class="lp-wrap" style="background:${st.bg};--lp-accent:${st.accent}">

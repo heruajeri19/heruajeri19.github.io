@@ -1,0 +1,376 @@
+/* ============================================================================
+   theme.css — DARK THEME PRMS (pasangan tema terang beraksen LG maroon)
+
+   CARA KERJA
+   - File ini dimuat SETELAH style.css dan hanya berisi override.
+   - Seluruh aturan dibungkus [data-theme="dark"] pada <html>. Bila atribut itu
+     tidak ada, tampilan 100% sama seperti tema terang — jadi risiko merusak
+     tampilan lama praktis nol dan rollback cukup dengan menghapus <link> ini.
+
+   CATATAN KONTRAS
+   - Aksen tetap LG red/maroon, tetapi DICERAHKAN menjadi #e8536b di atas
+     permukaan gelap. Maroon pekat (#a6192e) tidak terbaca di latar gelap.
+   - Status "Need ECO" tetap ungu (identitas warnanya dipertahankan di kedua
+     tema), hanya dicerahkan ke #a78bfa agar tetap jelas.
+   ========================================================================== */
+
+[data-theme="dark"]{
+  /* permukaan */
+  --bg:#0e1116; --card:#171b22; --line:#262c36; --line-soft:#1f242c;
+  /* teks */
+  --text:#e6e9ef; --muted:#98a1b0;
+  /* aksen — maroon dicerahkan agar terbaca di latar gelap.
+     --accent-soft WAJIB ikut didefinisikan: bila tidak, nilainya jatuh kembali
+     ke versi terang (#fbeef0 / merah muda pucat) dan akan tampak menyilaukan
+     sebagai latar hover di atas permukaan gelap. */
+  --accent:#e8536b; --accent-deep:#c2405a; --accent-soft:rgba(232,83,107,.16);
+  /* status */
+  --green:#34d399; --black:#cbd5e1; --yellow:#fbbf24; --red:#f87171;
+  --violet:#a78bfa; --violet-deep:#8b5cf6; --teal2:#2dd4bf;
+}
+
+/* ---- dasar ---- */
+[data-theme="dark"] body{ background:var(--bg); color:var(--text); }
+[data-theme="dark"] ::-webkit-scrollbar{ width:11px; height:11px; }
+[data-theme="dark"] ::-webkit-scrollbar-track{ background:var(--bg); }
+[data-theme="dark"] ::-webkit-scrollbar-thumb{ background:#333a47; border-radius:8px; border:2px solid var(--bg); }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{ background:#414a5a; }
+
+/* Di tema gelap bayangan hampir tidak terlihat; pakai garis tegas sebagai
+   pengganti agar batas kartu tetap jelas. */
+[data-theme="dark"] .card,
+[data-theme="dark"] .kpi,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .chart-card{ box-shadow:none; border-color:var(--line); }
+
+/* ---- sidebar ---- */
+[data-theme="dark"] .sidebar{ background:var(--card); border-right-color:var(--line); }
+[data-theme="dark"] .sidebar-top,
+[data-theme="dark"] .sidebar-foot{ border-color:var(--line); }
+[data-theme="dark"] .sidebar-brand b{ color:var(--text); }
+[data-theme="dark"] .sidebar-toggle{ background:#1e242d; border-color:var(--line); color:var(--muted); }
+[data-theme="dark"] .sidebar-toggle:hover{ background:#252c37; color:var(--accent); }
+[data-theme="dark"] .nav-item{ color:#9aa4b2; }
+[data-theme="dark"] .nav-item:hover{ background:#1e242d; color:var(--accent); }
+[data-theme="dark"] .nav-item.active{ background:rgba(232,83,107,.14); color:var(--accent); }
+[data-theme="dark"] .sidebar.collapsed .nav-item::after{ background:#050709; border:1px solid var(--line); }
+
+/* ---- topbar (v6) ---- */
+[data-theme="dark"] .topbar{ background:var(--card); border-bottom-color:var(--line); }
+[data-theme="dark"] .user:hover{ background:rgba(232,83,107,.12); }
+[data-theme="dark"] .avatar{ background:#242b36; color:var(--accent); }
+[data-theme="dark"] .user-text{ color:var(--text); }
+[data-theme="dark"] .user-text .user-team{ color:var(--muted); }
+
+/* ---- tabel ---- */
+[data-theme="dark"] thead th{ background:var(--card); color:var(--muted); border-bottom-color:var(--line); }
+[data-theme="dark"] tbody td{ border-bottom-color:var(--line-soft); }
+[data-theme="dark"] tbody tr:hover{ background:#1c222b; }
+[data-theme="dark"] tbody tr.active{ background:rgba(232,83,107,.12); }
+[data-theme="dark"] #modelTable thead th{ background:var(--card); box-shadow:inset 0 -1px 0 var(--line); color:var(--muted); }
+[data-theme="dark"] .table-scroll{ border-top-color:var(--line); }
+[data-theme="dark"] .table-foot{ color:var(--muted); }
+[data-theme="dark"] .pager button{ background:#1e242d; border-color:var(--line); color:var(--text); }
+[data-theme="dark"] .pager button:hover:not(:disabled){ background:#252c37; }
+
+/* ---- form & tombol ---- */
+[data-theme="dark"] .search-wrap input,
+[data-theme="dark"] #filter,
+[data-theme="dark"] .pic-tools input.search,
+[data-theme="dark"] .qsg-foot select,
+[data-theme="dark"] .rows-per-page select{
+  background:#1e242d; border-color:var(--line); color:var(--text);
+}
+[data-theme="dark"] .search-wrap input::placeholder{ color:#6b7483; }
+[data-theme="dark"] .search-wrap input:focus,
+[data-theme="dark"] .pic-tools input.search:focus{ border-color:var(--accent); outline:none; }
+[data-theme="dark"] .search-wrap button{ color:var(--muted); }
+[data-theme="dark"] .btn-export,
+[data-theme="dark"] .btn-sync{ background:var(--accent); color:#1a0508; }
+[data-theme="dark"] .btn-export:hover,
+[data-theme="dark"] .btn-sync:hover{ background:#f06a80; }
+[data-theme="dark"] .pic-mini{ background:#1e242d; border-color:var(--line); color:#c3cad6; }
+[data-theme="dark"] .pic-mini:hover{ background:#252c37; }
+[data-theme="dark"] .pic-mini.warn{ background:rgba(251,191,36,.10); border-color:rgba(251,191,36,.42); color:var(--yellow); }
+[data-theme="dark"] .pic-mini.warn:hover{ background:rgba(251,191,36,.18); }
+[data-theme="dark"] .pic-save{ background:var(--accent); color:#1a0508; }
+
+/* ---- popover filter header ---- */
+[data-theme="dark"] .pop,
+[data-theme="dark"] .pic-pop{ background:var(--card); border-color:var(--line); box-shadow:0 16px 44px rgba(0,0,0,.6); }
+[data-theme="dark"] .pop input[type=text],
+[data-theme="dark"] .pop input[type=date],
+[data-theme="dark"] .pic-pop input{ background:#1e242d; border-color:var(--line); color:var(--text); }
+[data-theme="dark"] .pop .opt{ color:#c3cad6; }
+[data-theme="dark"] .pop .opt:hover{ background:#252c37; }
+[data-theme="dark"] .pop .chk-row{ color:var(--text); border-top-color:var(--line); }
+[data-theme="dark"] .pop .apply{ background:var(--accent); color:#1a0508; }
+[data-theme="dark"] .pop .clr{ color:var(--accent); }
+[data-theme="dark"] .th-ic{ color:#7b8494; }
+[data-theme="dark"] .th-ic:hover{ background:#252c37; color:var(--accent); }
+[data-theme="dark"] .th-ic.active{ background:rgba(232,83,107,.16); color:var(--accent); }
+[data-theme="dark"] .th-sort{ color:#5d6675; }
+[data-theme="dark"] .th-sort.on{ color:var(--accent); }
+[data-theme="dark"] .th-f{ color:#7b8494; }
+[data-theme="dark"] .th-f:hover,
+[data-theme="dark"] .th-f.on{ background:rgba(232,83,107,.16); color:var(--accent); }
+
+/* ---- Part Number panel ---- */
+[data-theme="dark"] .part-icon{ color:#3a424f; }
+[data-theme="dark"] .part-table th{ color:var(--muted); }
+[data-theme="dark"] .part-table td{ border-bottom-color:var(--line-soft); }
+[data-theme="dark"] .legend{ border-top-color:var(--line); color:#aab3c0; }
+[data-theme="dark"] .footer{ color:var(--muted); }
+
+/* ---- KPI ---- */
+[data-theme="dark"] .kpi-compact-info h4{ color:var(--text); }
+[data-theme="dark"] .kpi-mini-stats{ color:var(--muted); }
+[data-theme="dark"] .kpi.kpi-compact:hover{ border-color:var(--accent); box-shadow:0 6px 18px rgba(0,0,0,.5); }
+/* cincin donat: alur (track) harus gelap, bukan #eef0f3 bawaan */
+[data-theme="dark"] .donut circle:first-child,
+[data-theme="dark"] .donut-mini circle:first-child{ stroke:#262c36; }
+
+/* ---- Dashboard slideshow ---- */
+[data-theme="dark"] .slideshow-wrap{ background:var(--card); border-color:var(--line); }
+[data-theme="dark"] .slide-progress{ background:#242b36; }
+[data-theme="dark"] .slide-progress > i{ background:var(--accent); }
+[data-theme="dark"] .slide-head h2{ color:var(--muted); }
+[data-theme="dark"] .slide-dots span{ background:#39414e; }
+[data-theme="dark"] .slide-dots span.on{ background:var(--accent); }
+[data-theme="dark"] .slide-arrow{ background:#1e242d; border-color:var(--line); color:#c3cad6; box-shadow:none; }
+[data-theme="dark"] .slide-arrow:hover{ background:#252c37; color:var(--accent); }
+[data-theme="dark"] .pic-col{ background:#1b212a; border-color:var(--line); }
+[data-theme="dark"] .pic-col-head{ border-bottom-color:var(--line); color:var(--text); }
+[data-theme="dark"] .pic-col-head .cnt{ background:#2a323d; color:var(--muted); }
+[data-theme="dark"] .pic-item{ border-bottom-color:#232935; }
+[data-theme="dark"] .pic-item .pi-model{ color:var(--text); }
+[data-theme="dark"] .pic-item .pi-meta{ color:var(--muted); }
+[data-theme="dark"] .pic-strip,
+[data-theme="dark"] .slide-empty-hint{ color:var(--muted); }
+
+/* ---- Data Visualize ---- */
+[data-theme="dark"] .viz-loading,
+[data-theme="dark"] .chart-empty,
+[data-theme="dark"] .qsg-loading,
+[data-theme="dark"] .pic-empty{ color:var(--muted); }
+[data-theme="dark"] .dash-hero{
+  background:linear-gradient(120deg,#7a1224 0%,#a6192e 50%,#c2405a 100%);
+  box-shadow:0 8px 26px rgba(0,0,0,.5);
+}
+[data-theme="dark"] .seg{ background:rgba(255,255,255,.14); }
+[data-theme="dark"] .seg button.on{ background:#fff; color:#8c1527; }
+[data-theme="dark"] .seg.seg-light{ background:#1e242d; }
+[data-theme="dark"] .seg.seg-light button{ color:#9aa4b2; }
+[data-theme="dark"] .seg.seg-light button:hover{ background:#252c37; color:var(--text); }
+[data-theme="dark"] .seg.seg-light.tone-blue   button.on{ background:var(--accent);      color:#1a0508; }
+[data-theme="dark"] .seg.seg-light.tone-green  button.on{ background:var(--green);       color:#04210f; }
+[data-theme="dark"] .seg.seg-light.tone-teal   button.on{ background:var(--teal2);       color:#042f2a; }
+[data-theme="dark"] .seg.seg-light.tone-violet button.on{ background:var(--violet-deep); color:#fff; }
+[data-theme="dark"] .stat-lbl{ color:var(--muted); }
+[data-theme="dark"] .ic-blue{ background:rgba(232,83,107,.14); color:var(--accent); }
+[data-theme="dark"] .ic-green{ background:rgba(52,211,153,.14); color:var(--green); }
+[data-theme="dark"] .ic-violet{ background:rgba(167,139,250,.16); color:var(--violet); }
+[data-theme="dark"] .ic-red{ background:rgba(248,113,113,.14); color:var(--red); }
+[data-theme="dark"] .chart-card .c-sub{ color:var(--muted); }
+[data-theme="dark"] .bars rect.bar{ fill:#6d3743; }
+[data-theme="dark"] .bars rect.bar:hover{ fill:var(--accent-deep); }
+[data-theme="dark"] .bars rect.bar.today{ fill:var(--accent); }
+[data-theme="dark"] .bars text.ax{ fill:var(--muted); }
+[data-theme="dark"] .bars line.grid{ stroke:var(--line); }
+[data-theme="dark"] .pie-legend .lg-row .lg-name{ color:#aab3c0; }
+[data-theme="dark"] .pie-legend .lg-row b{ color:var(--text); }
+[data-theme="dark"] .hbar-name{ color:#aab3c0; }
+[data-theme="dark"] .hbar-track{ background:#242b36; }
+[data-theme="dark"] .hbar-val{ color:var(--text); }
+[data-theme="dark"] .hbar-legend{ border-top-color:var(--line); color:#aab3c0; }
+[data-theme="dark"] .chart-tip{ background:#050709; border:1px solid var(--line); box-shadow:0 10px 30px rgba(0,0,0,.7); }
+
+/* ---- QSG Verification ---- */
+[data-theme="dark"] .qsg-head h2{ color:var(--text); }
+[data-theme="dark"] .qsg-head .sub{ color:var(--muted); }
+[data-theme="dark"] .qsg-head .sub .status.needeco{ background:rgba(167,139,250,.18); }
+[data-theme="dark"] .qsg-tools,
+[data-theme="dark"] .pic-tools{ border-bottom-color:var(--line); }
+[data-theme="dark"] .qsg-check{ color:#aab3c0; }
+[data-theme="dark"] .qsg-group{ background:var(--card); border-color:var(--line); }
+[data-theme="dark"] .qsg-group.open{ border-color:#333a47; box-shadow:none; }
+[data-theme="dark"] .qsg-group-head{ background:#1b212a; }
+[data-theme="dark"] .qsg-group-head:hover{ background:#212832; }
+[data-theme="dark"] .qsg-caret{ background:#2a323d; color:#c3cad6; }
+[data-theme="dark"] .qsg-pn{ color:var(--text); }
+[data-theme="dark"] .qsg-rev,
+[data-theme="dark"] .qsg-hint,
+[data-theme="dark"] .qsg-meta{ color:var(--muted); }
+[data-theme="dark"] .qsg-badge.rel{ background:rgba(52,211,153,.14); color:var(--green); }
+[data-theme="dark"] .qsg-badge.notrel{ background:#2a323d; color:var(--muted); }
+[data-theme="dark"] .qsg-badge.eco{ background:rgba(167,139,250,.18); color:var(--violet); }
+[data-theme="dark"] .qsg-prog{ color:#aab3c0; }
+[data-theme="dark"] .qsg-prog-bar{ background:#242b36; }
+[data-theme="dark"] .qsg-group-body{ border-top-color:var(--line); }
+[data-theme="dark"] .qsg-group-tools{ background:var(--card); border-bottom-color:var(--line-soft); }
+[data-theme="dark"] table.qsg-table thead th{ background:var(--card); color:var(--muted); border-bottom-color:var(--line); }
+[data-theme="dark"] table.qsg-table tbody td{ border-bottom-color:var(--line-soft); }
+[data-theme="dark"] table.qsg-table tbody tr:hover{ background:#1c222b; }
+[data-theme="dark"] table.qsg-table tbody tr.pending{ background:rgba(167,139,250,.07); }
+[data-theme="dark"] table.qsg-table tbody tr.pending:hover{ background:rgba(167,139,250,.13); }
+[data-theme="dark"] table.qsg-table input[type=checkbox]{ accent-color:var(--green); }
+[data-theme="dark"] .qsg-tag-manual{ background:#2a323d; color:#aab3c0; }
+[data-theme="dark"] .qsg-tag-count{ background:rgba(232,83,107,.16); color:var(--accent); }
+[data-theme="dark"] .qsg-foot{ border-top-color:var(--line); }
+
+/* ---- modal (QSG & KPI) ---- */
+[data-theme="dark"] .qsg-ov,
+[data-theme="dark"] .kpi-ov,
+[data-theme="dark"] .ov,
+[data-theme="dark"] .ds-ov{ background:rgba(3,5,8,.76); }
+[data-theme="dark"] .qsg-modal,
+[data-theme="dark"] .kpi-modal,
+[data-theme="dark"] .ov-card,
+[data-theme="dark"] .ds-modal{ background:var(--card); box-shadow:0 24px 70px rgba(0,0,0,.72); }
+[data-theme="dark"] .qsg-modal-head,
+[data-theme="dark"] .qsg-modal-foot,
+[data-theme="dark"] .kpi-modal-head{ border-color:var(--line); }
+[data-theme="dark"] .qsg-modal-head h3,
+[data-theme="dark"] .kpi-modal-head h2,
+[data-theme="dark"] .ov-card h2{ color:var(--text); }
+[data-theme="dark"] .qsg-modal-head .sub,
+[data-theme="dark"] .kpi-modal-head .sub,
+[data-theme="dark"] .ov-card .sub,
+[data-theme="dark"] .ov-hint{ color:var(--muted); }
+[data-theme="dark"] .qsg-x,
+[data-theme="dark"] .kpi-modal-close{ color:var(--muted); }
+[data-theme="dark"] .qsg-example{ background:#1b212a; border-color:var(--line); color:#aab3c0; }
+[data-theme="dark"] .qsg-example code{ color:var(--text); }
+[data-theme="dark"] .qsg-textarea,
+[data-theme="dark"] .qsg-field input,
+[data-theme="dark"] .ov-card textarea{ background:#1b212a; border-color:var(--line); color:var(--text); }
+[data-theme="dark"] .qsg-textarea:focus,
+[data-theme="dark"] .qsg-field input:focus{ border-color:var(--violet); outline:none; }
+[data-theme="dark"] .qsg-field label{ color:#aab3c0; }
+[data-theme="dark"] .qsg-res.ok{ background:rgba(52,211,153,.10); border-color:rgba(52,211,153,.34); color:#9df3d0; }
+[data-theme="dark"] .qsg-res.bad{ background:rgba(248,113,113,.10); border-color:rgba(248,113,113,.34); color:#ffc2c2; }
+[data-theme="dark"] .qsg-res code{ background:rgba(255,255,255,.08); }
+/* area unggah file pada modal Mass Upload */
+[data-theme="dark"] .qsg-drop{ border-color:var(--line); color:var(--muted); }
+[data-theme="dark"] .qsg-drop:hover,
+[data-theme="dark"] .qsg-drop.drag{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+[data-theme="dark"] .qsg-drop b{ color:var(--text); }
+[data-theme="dark"] .qsg-or{ color:var(--muted); }
+[data-theme="dark"] .qsg-or::before,
+[data-theme="dark"] .qsg-or::after{ background:var(--line); }
+[data-theme="dark"] table.kpi-table th{ background:var(--card); color:var(--muted); border-bottom-color:var(--line); }
+[data-theme="dark"] table.kpi-table td{ border-bottom-color:var(--line-soft); }
+[data-theme="dark"] .kpi-dl-btn{ background:rgba(232,83,107,.16); color:var(--accent); }
+[data-theme="dark"] .kpi-dl-btn:hover{ background:var(--accent); color:#1a0508; }
+
+/* ---- modal sync (app.js & data-sync-ui.js) ---- */
+[data-theme="dark"] .auth-box{ background:#1b212a; border-color:var(--line); }
+[data-theme="dark"] .auth-row{ color:var(--text); }
+[data-theme="dark"] .auth-note{ color:var(--muted); }
+[data-theme="dark"] .auth-link{ color:var(--accent); }
+[data-theme="dark"] .prog-log,
+[data-theme="dark"] .ds-log{ background:#050709; color:#aab3c0; }
+[data-theme="dark"] .prog-pct{ color:var(--accent); }
+[data-theme="dark"] .prog-cnt{ color:var(--muted); }
+/* Cincin "alur" progres digambar sebagai atribut SVG terang; CSS menimpanya
+   agar tidak menyala putih di atas kartu gelap. */
+[data-theme="dark"] .prog-ring svg circle:first-child{ stroke:#262c36; }
+[data-theme="dark"] .ov-primary{ background:var(--accent); color:#1a0508; }
+[data-theme="dark"] .ov-gray{ background:#3a424f; }
+[data-theme="dark"] .part-notfound{ color:var(--muted); }
+[data-theme="dark"] .part-notfound .ic{ color:#3a424f; }
+[data-theme="dark"] .part-notfound b{ color:#aab3c0; }
+[data-theme="dark"] .src-db{ background:rgba(52,211,153,.14); color:var(--green); }
+/* data-sync-ui.js */
+[data-theme="dark"] .ds-head{ border-bottom-color:var(--line); }
+[data-theme="dark"] .ds-head h2{ color:var(--text); }
+[data-theme="dark"] .ds-x{ color:var(--muted); }
+[data-theme="dark"] .ds-div{ background:var(--line); }
+[data-theme="dark"] .ds-col h3{ color:var(--text); }
+[data-theme="dark"] .ds-col .desc,
+[data-theme="dark"] .ds-hint,
+[data-theme="dark"] .ds-status{ color:var(--muted); }
+[data-theme="dark"] .ds-range{ background:rgba(139,92,246,.10); border-color:rgba(139,92,246,.30); color:#c9bcf3; }
+[data-theme="dark"] .ds-range b{ color:var(--violet); }
+[data-theme="dark"] .ds-range .lbl{ color:var(--muted); }
+[data-theme="dark"] .ds-cal{ background:rgba(139,92,246,.16); border-color:rgba(139,92,246,.32); color:var(--violet); }
+[data-theme="dark"] .ds-pop{ background:var(--card); border-color:var(--line); box-shadow:0 16px 44px rgba(0,0,0,.6); }
+[data-theme="dark"] .ds-pop .l{ color:var(--muted); }
+[data-theme="dark"] .ds-pop input[type=date]{ background:#1e242d; border-color:var(--line); color:var(--text); }
+[data-theme="dark"] .ds-pop .clr{ color:var(--violet); }
+[data-theme="dark"] .ds-pop .apply{ background:var(--accent); color:#1a0508; }
+[data-theme="dark"] .ds-bar{ background:#242b36; }
+[data-theme="dark"] .ds-pline{ color:#aab3c0; }
+[data-theme="dark"] .ds-pline b{ color:var(--text); }
+[data-theme="dark"] .ds-stats{ color:var(--muted); }
+[data-theme="dark"] .ds-stats b{ color:var(--text); }
+[data-theme="dark"] .ds-foot{ border-top-color:var(--line); }
+[data-theme="dark"] .ds-close{ background:#3a424f; }
+[data-theme="dark"] .ds-btn{ background:var(--accent); color:#1a0508; }
+[data-theme="dark"] .ds-btn:hover{ background:#f06a80; }
+/* patch-ui.js menyuntikkan .btn-clearall dengan warna terang */
+[data-theme="dark"] .btn-clearall{ background:#1e242d !important; border-color:var(--line) !important; color:#c3cad6 !important; }
+[data-theme="dark"] .btn-clearall:hover{ background:#252c37 !important; }
+[data-theme="dark"] .btn-clearall.on{ border-color:var(--accent) !important; color:var(--accent) !important; }
+[data-theme="dark"] #partContent .chip{ background:#3a424f !important; }
+
+/* ---- halaman PIC ---- */
+[data-theme="dark"] .pic-page-head h2{ color:var(--text); }
+[data-theme="dark"] .pic-page-head .sub,
+[data-theme="dark"] .pic-status{ color:var(--muted); }
+[data-theme="dark"] .pic-status b{ color:var(--accent); }
+[data-theme="dark"] .pic-tab{ background:#1e242d; color:#9aa4b2; }
+[data-theme="dark"] .pic-tab.active{ background:var(--accent); color:#1a0508; }
+[data-theme="dark"] .pic-card{ background:var(--card); border-color:var(--line); box-shadow:none; }
+[data-theme="dark"] table.pic-table thead th{ background:var(--card); color:var(--muted); box-shadow:inset 0 -1px 0 var(--line); }
+[data-theme="dark"] table.pic-table tbody td{ border-bottom-color:var(--line-soft); }
+[data-theme="dark"] table.pic-table tbody tr.newrow{ background:rgba(52,211,153,.09); }
+[data-theme="dark"] table.pic-table tbody tr.dirty{ background:rgba(251,191,36,.10); }
+[data-theme="dark"] table.pic-table tbody tr.unclassified{ background:rgba(251,191,36,.12); }
+[data-theme="dark"] .pic-in{ color:var(--text); }
+[data-theme="dark"] .pic-in:hover{ border-color:var(--line); }
+[data-theme="dark"] .pic-in:focus{ border-color:var(--accent); background:#1e242d; }
+[data-theme="dark"] .pic-in.ro{ background:#1b212a; color:var(--muted); }
+[data-theme="dark"] .pic-in.pic-sel{ background:#1e242d; border-color:var(--line); }
+[data-theme="dark"] .pic-in.pic-lab{ color:var(--teal2); }
+[data-theme="dark"] .pic-in.pic-man{ color:var(--yellow); }
+[data-theme="dark"] .pic-del{ color:var(--red); }
+[data-theme="dark"] .pic-del:hover{ background:rgba(248,113,113,.14); }
+[data-theme="dark"] .pic-foot{ border-top-color:var(--line); }
+[data-theme="dark"] .pic-pop .pclr{ color:var(--muted); }
+[data-theme="dark"] .pic-pop .pok{ color:var(--accent); }
+
+/* ---- auto-sync badge ---- */
+[data-theme="dark"] .autosync-dot{ background:#5d6675; }
+[data-theme="dark"] .autosync-tooltip{ background:#050709; border:1px solid var(--line); }
+/* Cincin alur badge auto-sync juga digambar sebagai atribut SVG terang. */
+[data-theme="dark"] .autosync-ring circle:first-child{ stroke:#262c36; }
+
+/* ============================================================================
+   Koreksi warna dari patch-ui.js — berlaku di KEDUA tema.
+
+   patch-ui.js menyuntikkan <style> saat runtime yang masih memakai warna teal
+   lama (#1f6f8f) dengan !important. Karena style itu ditambahkan ke <head>
+   SETELAH seluruh <link>, ia selalu menang pada urutan cascade. Agar judul
+   kolom yang sedang difilter/di-sort ikut beraksen maroon, selektor di bawah
+   sengaja dibuat lebih spesifik (diawali `html`) dan tetap memakai !important.
+
+   patch-ui.js sendiri TIDAK diubah, supaya berkas itu tetap utuh seperti
+   aslinya dan tidak perlu ikut di-deploy.
+   ========================================================================== */
+html #modelTable thead .th-label.active{ color:var(--accent) !important; }
+html #modelTable thead .th-sort.on{ color:var(--accent) !important; }
+html #modelTable thead .th-ic.active{ color:var(--accent) !important; }
+
+/* ============================================================================
+   Tombol toggle tema — dipakai di KEDUA tema
+   ========================================================================== */
+.theme-toggle{
+  width:34px; height:34px; flex-shrink:0;
+  border:1px solid var(--line); background:transparent; color:var(--muted);
+  border-radius:9px; display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background .15s, color .15s, border-color .15s;
+}
+.theme-toggle:hover{ background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
+.theme-toggle svg{ width:17px; height:17px; }
+

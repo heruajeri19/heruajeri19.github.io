@@ -26,13 +26,15 @@ export const DEFAULTS = {
   accent: '', // kosong = warna bawaan tema; isi #rrggbb untuk menimpa
 };
 
-/* URL static live demo 5 sistem (host langsung di GitHub Pages /demos/ — 24/7 aktif, 0ms wakeup, tanpa SnapDeploy!) */
+/* URL static live demo 7 sistem (host langsung di GitHub Pages /demos/ — 24/7 aktif, 0ms wakeup, tanpa SnapDeploy!) */
 export const LIVE_SYSTEM_URLS = {
   prism: 'demos/veribo/',
   mps: 'demos/specflow/',
   bcprc: 'demos/checkpulse/',
-  pckg: 'demos/engdeck/',
+  gmate: 'demos/partguard/',
+  nprms: 'demos/launchsync/',
   pone: 'demos/packhub/',
+  pckg: 'demos/engdeck/',
 };
 
 /* Konfigurasi Supabase untuk menyimpan perubahan /admin ke publik.

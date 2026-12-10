@@ -98,13 +98,13 @@ const CONTENT = {
       {
         id: 'mps',
         code: 'SPECFLOW',
-        benefit: 'Alur persetujuan perubahan yang terstruktur, terdokumentasi, dan terpantau.',
+        benefit: 'Alur persetujuan Manual Book Spec yang terstruktur, terdokumentasi, dan terpantau.',
         featured: true,
-        title: 'Engineering Spec & Change Approval',
-        tagline: 'Persetujuan berlapis dengan jejak audit lengkap dan pengingat otomatis.',
+        title: 'Manual Book Spec Approval',
+        tagline: 'Persetujuan Manual Book Spec berlapis dengan jejak audit lengkap dan pengingat otomatis.',
         highlights: ['Approval berlapis', 'Pengingat e-mail', 'Jejak audit lengkap'],
         purpose:
-          'Mengelola alur persetujuan spesifikasi dan perubahan dalam satu platform: approver departemen lebih dulu, lalu final approver. Setiap tindakan wajib disertai catatan dan terekam otomatis agar selalu mudah ditelusuri.',
+          'Mengelola alur persetujuan Manual Book Spec dalam satu platform: approver departemen lebih dulu, lalu final approver. Setiap tindakan wajib disertai catatan dan terekam otomatis agar selalu mudah ditelusuri.',
         features: [
           'Approver departemen dan final approver; tahap yang sudah disetujui terkunci otomatis',
           'Riwayat aktivitas dan audit log untuk setiap aksi persetujuan',
@@ -371,13 +371,13 @@ const CONTENT = {
       {
         id: 'mps',
         code: 'SPECFLOW',
-        benefit: 'Structured engineering change approvals with full audit trails and reminders.',
+        benefit: 'Structured Manual Book Spec approvals with full audit trails and automated reminders.',
         featured: true,
-        title: 'Engineering Spec & Change Approval',
-        tagline: 'Multi-tier approvals with complete activity history and automated reminders.',
+        title: 'Manual Book Spec Approval',
+        tagline: 'Multi-tier Manual Book Spec approvals with complete activity history and automated reminders.',
         highlights: ['Multi-tier approval', 'E-mail reminders', 'Full audit trail'],
         purpose:
-          'Centralizes engineering specification approvals in one workflow: department approvers review first, followed by final approval. Every action requires a comment and is logged automatically for full traceability.',
+          'Centralizes Manual Book Spec approvals in one workflow: department approvers review first, followed by final approval. Every action requires a comment and is logged automatically for full traceability.',
         features: [
           'Department and final approver stages; approved steps lock automatically',
           'Complete approval activity feed and audit log for every action',

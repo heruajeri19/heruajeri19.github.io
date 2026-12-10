@@ -96,14 +96,18 @@
 
   /* ---------- Visible Brand Renaming (PRISM->VERIBO, MPS->SPECFLOW, BCPRC->CHECKPULSE, P-ONE->PACKHUB, PCKG->ENGDECK) ---------- */
   const BRAND_RULES = [
+    [/\bPCKGRC\b/g, 'ENGDECK'],
+    [/\bENGDECKRC\b/g, 'ENGDECK'],
     [/\bPRISM\b/g, 'VERIBO'],
     [/\bBCPRC\b/g, 'CHECKPULSE'],
     [/\bP-ONE\b/g, 'PACKHUB'],
     [/\bP-One\b/g, 'PACKHUB'],
     [/\bPCKG\b/g, 'ENGDECK'],
-    [/\bGMATE\b/g, 'PARTGUARD'],
+    [/\bG-MATE\b/gi, 'PARTGUARD'],
+    [/\bGMATE\b/gi, 'PARTGUARD'],
     [/\bNPRMS\b/g, 'LAUNCHSYNC'],
-    [/\bMPS\b/g, 'SPECFLOW'],
+    [/Manual Drawing Approval/gi, 'Manual Book Spec Approval'],
+    [/\bMPS\b/g, 'Manual Book Spec'],
   ];
 
   // Optional Supabase global text overrides

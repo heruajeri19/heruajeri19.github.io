@@ -1,0 +1,137 @@
+/* ============================================================================
+   qsg-ui-v8.css — Tambahan style untuk fitur v8 QSG Verification:
+   - Search P/N (bulk)
+   - Pattern chips ("*" wildcard)
+   - Inner search/filter saat satu P/N di-expand
+   Tambahkan <link rel="stylesheet" href="qsg-ui-v8.css"/> di index.html
+   (atau salin isi file ini ke bawah style.css/theme.css yang sudah ada).
+   Memakai variabel warna yang sama dengan komponen QSG lain (var(--violet)
+   dkk.) supaya tetap konsisten dengan tema yang sudah berjalan.
+============================================================================ */
+
+/* ---------- Search P/N (bulk) ---------- */
+.qsg-pnbulk-wrap { display: inline-block; }
+.qsg-pnbulk-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  width: 320px;
+  background: var(--card-bg, #1e1e1e);
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+.qsg-pnbulk-head {
+  font-size: 12.5px;
+  opacity: .8;
+  margin-bottom: 6px;
+}
+.qsg-pnbulk-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.qsg-pnbulk-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 6px 10px;
+  background: rgba(124,58,237,.12);
+  border: 1px solid rgba(124,58,237,.35);
+  border-radius: 8px;
+  font-size: 13px;
+  width: fit-content;
+}
+.qsg-pnbulk-chip button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  opacity: .7;
+}
+.qsg-pnbulk-chip button:hover { opacity: 1; }
+.qsg-pnbulk-info {
+  font-size: 12.5px;
+  opacity: .8;
+  padding: 6px 2px 10px;
+}
+.qsg-pnbulk-info code { opacity: .9; }
+
+/* ---------- Pattern ("*") chips ---------- */
+.qsg-pattern-row {
+  padding: 8px 4px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.qsg-pattern-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(124,58,237,.15);
+  border: 1px solid rgba(124,58,237,.4);
+  color: var(--violet, #7c3aed);
+  font-size: 12.5px;
+}
+.qsg-pattern-chip button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  opacity: .7;
+}
+.qsg-pattern-chip button:hover { opacity: 1; }
+.qsg-tag-pattern {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(124,58,237,.15);
+  color: var(--violet, #7c3aed);
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* ---------- Inner search/filter saat P/N di-expand ---------- */
+.qsg-inner-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 4px 10px;
+}
+.qsg-inner-search {
+  flex: 1;
+  max-width: 320px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(255,255,255,.15));
+  background: var(--input-bg, rgba(255,255,255,.04));
+  color: inherit;
+  font-size: 13px;
+}
+.qsg-inner-filter {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(255,255,255,.15));
+  background: var(--input-bg, rgba(255,255,255,.04));
+  color: inherit;
+  font-size: 13px;
+}
+
+/* Checkbox terkunci (verified otomatis via pattern) */
+.qsg-cb:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+}
+
